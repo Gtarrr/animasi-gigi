@@ -1551,13 +1551,123 @@ body {
 /* ============================================================
    8. RESPONSIVE DESIGN
    ============================================================ */
-@media (max-width: 900px) {
-  .nav-tabs span.tab-text {
+
+/* --- Elemen khusus tata letak ringkas (disembunyikan di desktop) --- */
+.tab-text-short,
+.sheet-handle {
+  display: none;
+}
+
+/* Titik pin tepat di koordinat 3D (lihat placePinAt() di scene3d.js); pin di sisi kanan
+   layar menampilkan label di kiri titik agar tidak terpotong tepi layar */
+.hotspot-pulse {
+  left: 5px;
+}
+.hotspot-pin.label-left {
+  flex-direction: row-reverse;
+}
+.hotspot-pin.label-left .hotspot-pulse {
+  left: auto;
+  right: 5px;
+}
+.hotspot-pin.label-left:hover .hotspot-label,
+.hotspot-pin.label-left.active .hotspot-label {
+  transform: translateX(-2px);
+}
+
+/* Tinggi layar dinamis: memperhitungkan bilah alamat browser ponsel */
+#app-container {
+  height: 100vh;
+  height: 100dvh;
+}
+#viewport-container {
+  height: auto;
+  min-height: 0;
+}
+.modal-overlay {
+  height: 100vh;
+  height: 100dvh;
+}
+
+/* Laptop (901-1440px): label tab singkat sebaris dengan ikon agar navbar tidak terlipat */
+@media (min-width: 901px) and (max-width: 1440px) {
+  .nav-tabs .tab-text {
+    display: none;
+  }
+  .nav-tabs .tab-text-short {
+    display: inline;
+    white-space: nowrap;
+  }
+  .brand-text h1,
+  .brand-text span {
+    white-space: nowrap;
+  }
+}
+
+/* Laptop kecil / tablet landscape (901-1180px) */
+@media (min-width: 901px) and (max-width: 1180px) {
+  .navbar {
+    padding: 12px 16px;
+    gap: 12px;
+  }
+  .brand-text span {
     display: none;
   }
   .tab-btn {
     padding: 8px 12px;
   }
+  .hud-hint {
+    display: none;
+  }
+}
+.part-chip {
+  white-space: nowrap;
+}
+
+/* ============================================================
+   8a. TABLET & PONSEL (<= 900px)
+   ============================================================ */
+@media (max-width: 900px) {
+  /* Navbar: tab berupa ikon + label singkat bertumpuk, gaya bilah navigasi aplikasi */
+  .navbar {
+    height: auto;
+    min-height: 56px;
+    padding: 8px 14px;
+    gap: 10px;
+  }
+  .brand-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 20px;
+  }
+  .nav-tabs {
+    border-radius: 18px;
+  }
+  .nav-tabs .tab-text {
+    display: none;
+  }
+  .nav-tabs .tab-text-short {
+    display: block;
+    font-size: 0.64rem;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .tab-btn {
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px 10px;
+    border-radius: 14px;
+  }
+  .tab-icon {
+    font-size: 1rem;
+    line-height: 1;
+  }
+  .hide-compact {
+    display: none;
+  }
+
+  /* Panel detail anatomi menjadi bottom sheet dengan pegangan */
   .info-drawer {
     width: 100%;
     max-width: 100vw;
@@ -1565,24 +1675,51 @@ body {
     bottom: 0;
     right: 0;
     left: 0;
-    max-height: 60vh;
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    max-height: 62vh;
+    border-radius: 22px 22px 0 0;
     transform: translateY(105%);
   }
   .info-drawer.open {
     transform: translateY(0);
   }
+  .info-drawer::before {
+    content: '';
+    display: block;
+    flex-shrink: 0;
+    width: 42px;
+    height: 5px;
+    margin: 8px auto 0;
+    border-radius: var(--radius-full);
+    background: #cbd5e1;
+  }
+  .drawer-header {
+    padding: 10px 18px 12px;
+  }
+  .drawer-title {
+    font-size: 1.15rem;
+  }
+  .drawer-body {
+    padding: 14px 18px;
+    gap: 14px;
+  }
+  .drawer-summary {
+    font-size: 0.88rem;
+  }
+  .drawer-footer {
+    padding: 10px 18px 12px;
+  }
+
   .hud-view-toggle {
-    left: 16px;
-    top: 16px;
+    left: 12px;
+    top: 12px;
   }
   .hud-hint {
     display: none;
   }
   .hud-quick-select {
-    bottom: 16px;
-    max-width: calc(100vw - 88px);
-    left: 16px;
+    bottom: 12px;
+    max-width: calc(100vw - 24px);
+    left: 12px;
     transform: none;
   }
   .quick-parts-list {
@@ -1597,6 +1734,19 @@ body {
     white-space: nowrap;
     min-height: 36px;
   }
+
+  /* Kontrol kamera pindah ke kanan atas agar tidak tertutup panel bawah */
+  .hud-camera-controls {
+    top: 12px;
+    right: 12px;
+    bottom: auto;
+    gap: 6px;
+  }
+  .camera-btn {
+    width: 38px;
+    height: 38px;
+  }
+
   #hud-arch-mode, #hud-clean-mode, #hud-guide-mode, #hud-caries-mode, #hud-quiz-mode {
     left: 16px;
     top: 52%;
@@ -1604,25 +1754,472 @@ body {
     transform: translateY(-50%);
     width: 250px;
     aspect-ratio: 9 / 16;
-    max-height: calc(100vh - 130px);
+    max-height: calc(100% - 32px);
+  }
+
+  /* Modal lebih ringkas */
+  .modal-overlay {
+    padding: 12px;
+  }
+  .modal-card {
+    max-height: 90vh;
+    max-height: 90dvh;
+  }
+  .modal-header {
+    padding: 14px 18px;
+  }
+  .modal-header h2 {
+    font-size: 1.1rem;
+  }
+  .modal-body {
+    padding: 16px 18px;
+    gap: 12px;
+  }
+  .myth-card {
+    padding: 14px 16px;
   }
 }
 
-/* Ponsel portrait: panel mode menjadi "bottom sheet" selebar layar agar tidak menutupi
-   model 3D & pin hotspot di tengah layar. Model otomatis dibingkai di area atasnya
-   (lihat updateSceneSafeInsets() di app.js & getAnatomyHomeView() di scene3d.js). */
+/* ============================================================
+   8b. PONSEL PORTRAIT (<= 600px)
+   ============================================================ */
 @media (max-width: 600px) {
+  /* Navbar 2 baris: [logo + nama | tombol suara] lalu bilah 7 tab selebar layar */
+  .navbar {
+    flex-wrap: wrap;
+    padding: 8px 10px;
+    row-gap: 8px;
+  }
+  .brand {
+    gap: 9px;
+    min-width: 0;
+  }
+  .brand-icon {
+    width: 34px;
+    height: 34px;
+    font-size: 19px;
+    border-radius: 11px;
+  }
+  .brand-text h1 {
+    font-size: 1.05rem;
+    white-space: nowrap;
+  }
+  .brand-text span {
+    display: none;
+  }
+  .navbar-actions {
+    gap: 6px;
+  }
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+  }
+  .nav-tabs {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    gap: 2px;
+    padding: 4px;
+  }
+  .tab-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 7px 2px;
+  }
+  .nav-tabs .tab-text-short {
+    font-size: 0.6rem;
+  }
+
+  /* Kontrol kiri atas: lebih ringkas, bilah jenis gigi bisa digeser */
+  .hud-view-toggle {
+    top: 10px;
+    left: 10px;
+    right: 58px;
+  }
+  .top-left-controls {
+    gap: 6px;
+  }
+  .toggle-pill {
+    padding: 3px;
+  }
+  .pill-option {
+    padding: 6px 13px;
+    font-size: 0.74rem;
+  }
+  .active-tooth-bar {
+    max-width: 100%;
+    overflow-x: auto;
+    padding: 3px 4px;
+    scrollbar-width: none;
+  }
+  .active-tooth-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .back-arch-btn,
+  .mini-type-btn {
+    white-space: nowrap;
+    padding: 6px 10px;
+  }
+
+  .hud-camera-controls {
+    top: 10px;
+    right: 10px;
+  }
+  .camera-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+  }
+  .hud-quick-select {
+    left: 10px;
+    bottom: 10px;
+    max-width: calc(100vw - 20px);
+  }
+
+  /* Pin lebih ringkas */
+  .hotspot-pin {
+    min-height: 36px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+  .hotspot-label {
+    font-size: 0.68rem;
+    padding: 3px 9px;
+  }
+  .arch-type-pin .hotspot-label {
+    padding: 4px 10px;
+  }
+  .arch-type-pin .hotspot-label strong {
+    font-size: 0.7rem;
+  }
+  /* Label pin rahang saling bertumpuk di layar sempit: cukup titik berwarna,
+     yang warnanya sama dengan kartu jenis gigi di panel bawah (berfungsi sebagai legenda) */
+  .arch-type-pin .hotspot-label {
+    display: none;
+  }
+  .arch-type-pin .hotspot-dot {
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25), 0 0 12px rgba(0, 0, 0, 0.5);
+  }
+
+  /* ---------- Panel mode menjadi bottom sheet ---------- */
   #hud-arch-mode, #hud-clean-mode, #hud-guide-mode, #hud-caries-mode, #hud-quiz-mode {
-    left: 12px;
-    right: 12px;
+    left: 8px;
+    right: 8px;
     top: auto;
-    bottom: 12px;
+    bottom: 8px;
     transform: none;
     width: auto;
     max-width: none;
     aspect-ratio: auto;
-    max-height: 42vh;
+    max-height: 46%;
+    padding: 4px 14px 14px;
+    gap: 10px;
+    border-radius: 22px;
+    justify-content: flex-start;
     overflow-y: auto;
+  }
+  .sheet-handle {
+    display: flex;
+    order: -1;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 22px;
+    margin-bottom: -4px;
+    padding: 0;
+    background: none;
+    border: none;
+    cursor: pointer;
+  }
+  .sheet-grip {
+    width: 42px;
+    height: 5px;
+    border-radius: var(--radius-full);
+    background: rgba(255, 255, 255, 0.32);
+    transition: var(--transition-smooth);
+  }
+  .sheet-handle:hover .sheet-grip,
+  .sheet-handle:focus-visible .sheet-grip {
+    background: rgba(255, 255, 255, 0.6);
+  }
+  .mode-hud-card.collapsed .sheet-grip {
+    width: 56px;
+    background: var(--primary-light);
+  }
+  /* Saat diciutkan, hanya bagian penting (.sheet-peek) yang tetap tampil */
+  .mode-hud-card.collapsed > :not(.sheet-handle):not(.sheet-peek) {
+    display: none !important;
+  }
+
+  .clean-title {
+    font-size: 0.88rem;
+  }
+
+  /* Rahang 3D: kartu 4 jenis gigi dalam grid 2x2 */
+  .arch-landing-header {
+    gap: 4px;
+  }
+  .arch-hero-badge {
+    font-size: 0.6rem;
+  }
+  .arch-hero-title {
+    font-size: 1rem;
+  }
+  .arch-hero-desc {
+    display: none;
+  }
+  .tooth-type-cards-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    flex: none;
+  }
+  .tooth-type-card {
+    padding: 10px 11px;
+    gap: 5px;
+  }
+  .tooth-type-card:hover,
+  .tooth-type-card.active {
+    transform: none;
+  }
+  .tt-name {
+    font-size: 0.74rem;
+    line-height: 1.25;
+  }
+  .tt-func {
+    display: none;
+  }
+
+  /* Bersihkan Plak: skor + progres + alat sikat di atas, panduan di bawah */
+  .clean-header { order: 1; flex-direction: row; justify-content: space-between; align-items: center; }
+  .progress-track { order: 2; flex-shrink: 0; }
+  .clean-instructions { order: 3; }
+  .clean-guide-box { order: 4; flex: none; }
+  .clean-score {
+    font-size: 1.2rem;
+    white-space: nowrap;
+  }
+
+  /* Panduan 2 Menit: timer & kuadran sebaris */
+  .timer-display-row { order: 1; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
+  .timer-controls { order: 2; }
+  .guide-step-card { order: 3; flex: none; }
+  .timer-display-row > div {
+    width: auto;
+  }
+  .timer-display-row > div:last-child {
+    flex: 1;
+    max-width: 220px;
+  }
+  .timer-circle {
+    font-size: 1.9rem;
+    line-height: 1.1;
+  }
+
+  /* Karies: 4 stadium sebaris */
+  .caries-header {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .caries-stage-selector {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    padding: 4px;
+  }
+  .caries-step-btn {
+    font-size: 0.66rem;
+    padding: 8px 2px;
+    line-height: 1.2;
+  }
+  .caries-info-box {
+    flex: none;
+  }
+
+  /* Kuis: pertanyaan menonjol, tombol sebaris */
+  .quiz-header {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .quiz-question-box {
+    flex: none;
+  }
+  .quiz-controls {
+    flex-direction: row;
+  }
+  .quiz-controls > * {
+    flex: 1 1 0 !important;
+  }
+
+  /* Modal */
+  .myth-header {
+    flex-direction: column;
+    gap: 6px;
+  }
+  .myth-question {
+    font-size: 0.88rem;
+  }
+  .fact-response {
+    font-size: 0.82rem;
+    padding: 10px 12px;
+  }
+  .victory-card {
+    padding: 28px 20px;
+    gap: 12px;
+  }
+  .victory-icon {
+    font-size: 2.8rem;
+  }
+  .victory-title {
+    font-size: 1.25rem;
+  }
+  .victory-desc {
+    font-size: 0.86rem;
+  }
+}
+
+/* ============================================================
+   8c. PONSEL LANDSCAPE (layar pendek)
+   ============================================================ */
+@media (max-height: 500px) and (orientation: landscape) {
+  .navbar {
+    height: auto;
+    min-height: 0;
+    padding: 5px 14px;
+  }
+  .brand-icon {
+    width: 34px;
+    height: 34px;
+    font-size: 19px;
+  }
+  .brand-text h1 {
+    font-size: 1rem;
+  }
+  .brand-text span {
+    display: none;
+  }
+  .nav-tabs .tab-text {
+    display: none;
+  }
+  .nav-tabs .tab-text-short {
+    display: block;
+    font-size: 0.62rem;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .tab-btn {
+    flex-direction: column;
+    gap: 3px;
+    padding: 5px 10px;
+    border-radius: 14px;
+  }
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+  }
+  .hide-compact {
+    display: none;
+  }
+  .hud-hint {
+    display: none;
+  }
+
+  /* Panel mode di sisi kiri setinggi layar; kontrol kiri atas bergeser ke kanannya */
+  #hud-arch-mode, #hud-clean-mode, #hud-guide-mode, #hud-caries-mode, #hud-quiz-mode {
+    top: 8px;
+    bottom: 8px;
+    left: 8px;
+    transform: none;
+    width: 270px;
+    aspect-ratio: auto;
+    max-height: none;
+    padding: 12px 14px;
+    gap: 8px;
+    justify-content: flex-start;
+    overflow-y: auto;
+  }
+  #viewport-container:is([data-mode="caries"], [data-mode="clean"], [data-mode="quiz"]) .hud-view-toggle {
+    left: 290px;
+  }
+  .hud-view-toggle {
+    top: 8px;
+  }
+  /* Pil tampilan & bilah jenis gigi sebaris agar area model lebih tinggi */
+  .top-left-controls {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+  }
+  .arch-type-pin .hotspot-label {
+    display: none;
+  }
+  .pill-option {
+    padding: 5px 12px;
+    font-size: 0.74rem;
+  }
+  .hud-camera-controls {
+    top: 8px;
+    right: 8px;
+    bottom: auto;
+    gap: 5px;
+  }
+  .camera-btn {
+    width: 34px;
+    height: 34px;
+  }
+  /* Layar terlalu pendek: bilah pilihan cepat disembunyikan (pin pada model tetap bisa diketuk) */
+  .hud-quick-select {
+    display: none;
+  }
+  .arch-hero-desc,
+  .tt-func {
+    display: none;
+  }
+  .tooth-type-cards-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    flex: none;
+  }
+  .tooth-type-card:hover,
+  .tooth-type-card.active {
+    transform: none;
+  }
+
+  /* Detail anatomi sebagai panel samping kanan (bottom sheet terlalu pendek di landscape) */
+  .info-drawer {
+    top: 8px;
+    bottom: 8px;
+    left: auto;
+    right: 8px;
+    width: 380px;
+    max-width: calc(100vw - 16px);
+    max-height: none;
+    border-radius: var(--radius-lg);
+    transform: translateX(110%);
+  }
+  .info-drawer.open {
+    transform: translateX(0);
+  }
+  .info-drawer::before {
+    display: none;
+  }
+
+  .modal-card {
+    max-height: 94vh;
+    max-height: 94dvh;
+  }
+  .victory-card {
+    padding: 18px 20px;
+    gap: 8px;
+  }
+  .victory-icon {
+    font-size: 2.2rem;
   }
 }
 

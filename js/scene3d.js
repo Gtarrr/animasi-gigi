@@ -1223,6 +1223,20 @@ class Dental3DScene {
     });
   }
 
+  /**
+   * Menempatkan pin sehingga TITIK-nya (bukan tengah tombol) tepat di koordinat layar (x, y).
+   * Pin di sisi kanan layar menampilkan labelnya di sebelah kiri titik agar tidak terpotong
+   * tepi layar (ambang berbeda untuk membalik/mengembalikan agar tidak berkedip saat diputar).
+   */
+  placePinAt(el, x, y) {
+    const DOT_OFFSET = 16; // padding-left 10px + setengah lebar titik 6px (lihat .hotspot-pin di CSS)
+    const flipped = el.classList.contains('label-left');
+    const shouldFlip = flipped ? x > this.width * 0.55 : x > this.width * 0.62;
+    if (shouldFlip !== flipped) el.classList.toggle('label-left', shouldFlip);
+    const dotX = shouldFlip ? el.offsetWidth - DOT_OFFSET : DOT_OFFSET;
+    el.style.transform = `translate(${x - dotX}px, ${y}px) translateY(-50%)`;
+  }
+
   updateHotspotsProjection() {
     const tempV = new THREE.Vector3();
     const halfW = this.width / 2;
@@ -1240,9 +1254,7 @@ class Dental3DScene {
         } else {
           h.element.style.opacity = '1';
           h.element.style.pointerEvents = 'auto';
-          const x = (tempV.x * halfW) + halfW;
-          const y = -(tempV.y * halfH) + halfH;
-          h.element.style.transform = `translate(-50%, -50%) translate(${x}px, ${y}px)`;
+          this.placePinAt(h.element, (tempV.x * halfW) + halfW, -(tempV.y * halfH) + halfH);
         }
       });
       return;
@@ -1263,9 +1275,7 @@ class Dental3DScene {
       } else {
         h.element.style.opacity = '1';
         h.element.style.pointerEvents = 'auto';
-        const x = (tempV.x * halfW) + halfW;
-        const y = -(tempV.y * halfH) + halfH;
-        h.element.style.transform = `translate(-50%, -50%) translate(${x}px, ${y}px)`;
+        this.placePinAt(h.element, (tempV.x * halfW) + halfW, -(tempV.y * halfH) + halfH);
       }
     });
   }
@@ -1510,9 +1520,32 @@ class Dental3DScene {
    * untuk ukuran layar apa pun (desktop, tablet, ponsel portrait).
    */
   getAnatomyHomeView() {
-    // Batas model anatomi (koordinat lokal toothGroup), untuk semua jenis gigi
-    const bounds = { minY: -2.95, maxY: 2.25, halfW: 1.95 };
-    const pad = 1.12; // ruang napas di sekitar model
+    // Batas model anatomi (koordinat lokal toothGroup), untuk semua jenis gigi:
+    // y dari -2.95 (dasar tulang) s/d 2.25 (puncak mahkota), lebar ±1.95
+    return this.fitView(
+      new THREE.Vector3(0, -0.35, 0), // pusat model
+      new THREE.Vector3(0, 0.1, 1),   // arah pandang: sedikit dari atas
+      1.95, 2.6
+    );
+  }
+
+  frameAnatomyView() {
+    const v = this.getAnatomyHomeView();
+    this.animateCameraTo(v.cam, v.look);
+  }
+
+  /** Layar sempit (ponsel/tablet portrait) atau pendek (ponsel landscape) */
+  isCompactLayout() {
+    return this.width < 900 || this.height < 500;
+  }
+
+  /**
+   * Menghitung posisi kamera agar objek berukuran (halfW x halfH) yang berpusat di `center`
+   * terlihat utuh di area kanvas yang tidak tertutup HUD (lihat setSafeInsets), dilihat dari
+   * arah `dir`. Jarak kamera tidak pernah lebih dekat dari `minDist`.
+   */
+  fitView(center, dir, halfW, halfH, minDist = 0) {
+    const pad = 1.12; // ruang napas di sekitar objek
     const W = this.width, H = this.height;
     const insets = this.safeInsets || { top: 0, bottom: 0 };
     const top = THREE.MathUtils.clamp(insets.top, 0, H * 0.45);
@@ -1520,30 +1553,76 @@ class Dental3DScene {
     const safeH = Math.max(H - top - bottom, H * 0.3);
 
     const tanHalf = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
-    const modelH = (bounds.maxY - bounds.minY) * pad;
-    const distForHeight = (modelH / 2) / tanHalf * (H / safeH);
-    const distForWidth = (bounds.halfW * pad) / (tanHalf * (W / H));
+    const distForHeight = (halfH * pad) / tanHalf * (H / safeH);
+    const distForWidth = (halfW * pad) / (tanHalf * (W / H));
     const dist = THREE.MathUtils.clamp(
-      Math.max(distForHeight, distForWidth),
+      Math.max(distForHeight, distForWidth, minDist),
       this.controls.minDistance,
       this.controls.maxDistance
     );
 
-    // Geser titik bidik agar pusat model jatuh di tengah area aman (bukan tengah kanvas)
+    // Geser titik bidik agar pusat objek jatuh di tengah area aman (bukan tengah kanvas)
     const unitsPerPx = (2 * dist * tanHalf) / H;
     const safeCenterPx = top + safeH / 2;
-    const modelCenterY = (bounds.maxY + bounds.minY) / 2;
-    const look = new THREE.Vector3(0, modelCenterY - (H / 2 - safeCenterPx) * unitsPerPx, 0);
+    const look = center.clone();
+    look.y -= (H / 2 - safeCenterPx) * unitsPerPx;
 
-    // Sudut pandang sedikit dari atas, seperti posisi kamera awal sebelumnya
-    const dir = new THREE.Vector3(0, 0.1, 1).normalize();
-    const cam = look.clone().addScaledVector(dir, dist);
+    const cam = look.clone().addScaledVector(dir.clone().normalize(), dist);
     return { cam, look };
   }
 
-  frameAnatomyView() {
-    const v = this.getAnatomyHomeView();
+  /**
+   * Menganimasikan kamera ke sudut pandang yang dirancang untuk layar lebar (cam, look).
+   * Pada layar sempit/pendek, kamera dimundurkan & dibidik ulang (fitView) agar objek
+   * berukuran halfW x halfH di sekitar `center` tetap utuh dan tidak tertutup panel.
+   */
+  animateCameraResponsive(cam, look, center, halfW, halfH) {
+    if (!this.isCompactLayout()) {
+      this.animateCameraTo(cam, look);
+      return;
+    }
+    const dir = cam.clone().sub(look);
+    const v = this.fitView(center || look, dir, halfW, halfH, dir.length());
     this.animateCameraTo(v.cam, v.look);
+  }
+
+  /** Kamera tiap stadium karies (Stadium 0-1: mahkota, 2: dentin, 3: seluruh gigi hingga apeks) */
+  focusCariesStage(stage) {
+    if (stage === 2) {
+      this.animateCameraResponsive(new THREE.Vector3(0.4, 0.85, 4.4), new THREE.Vector3(0, 0.65, 0),
+        new THREE.Vector3(0, 0.65, 0), 1.6, 1.3);
+    } else if (stage === 3) {
+      this.animateCameraResponsive(new THREE.Vector3(0, -0.45, 5.4), new THREE.Vector3(0, -0.65, 0),
+        new THREE.Vector3(0, -0.4, 0), 1.9, 2.55);
+    } else {
+      this.animateCameraResponsive(new THREE.Vector3(0, 1.35, 4.7), new THREE.Vector3(0, 0.85, 0),
+        new THREE.Vector3(0, 0.85, 0), 1.6, 1.3);
+    }
+  }
+
+  /**
+   * Membingkai ulang kamera sesuai mode aktif. Dipanggil app.js setelah HUD berubah
+   * (ganti tab, panel diciutkan/dibuka) atau orientasi/ukuran layar berubah.
+   */
+  frameModeView() {
+    switch (this.appMode) {
+      case 'arch':
+        this.animateCameraResponsive(new THREE.Vector3(0, 1.35, 7.6), new THREE.Vector3(0, 0, 0),
+          new THREE.Vector3(0, 0, 0.3), 2.7, 1.7);
+        break;
+      case 'guide':
+        this.setGuideQuadrant(this.activeQuadrant);
+        break;
+      case 'caries':
+        this.focusCariesStage(this.cariesStage);
+        break;
+      case 'clean':
+        this.animateCameraResponsive(new THREE.Vector3(0, 0.6, 5.8), new THREE.Vector3(0, 0.4, 0),
+          new THREE.Vector3(0, 0.95, 0), 2.2, 1.4);
+        break;
+      default: // explore & quiz
+        this.frameAnatomyView();
+    }
   }
 
   animateCameraTo(targetCamPos, targetLookPos = new THREE.Vector3(0, 0, 0)) {
@@ -1767,18 +1846,12 @@ class Dental3DScene {
       { cam: new THREE.Vector3(-3.4, 1.45, 5.6), look: new THREE.Vector3(-0.35, -0.45, 0.5) }
     ];
     const target = cameraAngles[quadrantIndex] || cameraAngles[0];
-    this.animateCameraTo(target.cam, target.look);
+    this.animateCameraResponsive(target.cam, target.look, target.look, 2.9, 1.8);
   }
 
   resetCamera() {
-    if (this.appMode === 'arch') {
-      this.animateCameraTo(new THREE.Vector3(0, 1.35, 7.6), new THREE.Vector3(0, 0, 0));
-    } else if (this.appMode === 'guide') {
-      // Kembali ke sudut kamera kuadran yang sedang aktif
-      this.setGuideQuadrant(this.activeQuadrant);
-    } else {
-      this.frameAnatomyView();
-    }
+    // Kembali ke sudut pandang bawaan mode aktif (rahang, kuadran panduan, stadium karies, plak, anatomi)
+    this.frameModeView();
 
     this.selectedPartId = null;
     this.clearHighlight();
@@ -1845,7 +1918,7 @@ class Dental3DScene {
       this.controls.enabled = true;
       this.controls.autoRotate = true;
       this.highlightArchToothType(null);
-      this.animateCameraTo(new THREE.Vector3(0, 1.35, 7.6), new THREE.Vector3(0, 0, 0));
+      this.frameModeView();
     } else if (mode === 'clean') {
       this.cleanTool = 'brush';
       this.updateViewMode('full');
@@ -1853,14 +1926,14 @@ class Dental3DScene {
       this.controls.autoRotate = false;
       this.controls.enabled = false;
       this.toothGroup.rotation.set(0, 0, 0);
-      this.animateCameraTo(new THREE.Vector3(0, 0.6, 5.8), new THREE.Vector3(0, 0.4, 0));
+      this.frameModeView();
     } else if (mode === 'caries') {
       this.updateViewMode('cross_section');
       this.cariesGroup.visible = true;
       this.controls.autoRotate = false;
       this.controls.enabled = true;
       this.toothGroup.rotation.set(0, 0, 0);
-      this.animateCameraTo(new THREE.Vector3(0, 0.4, 5.2), new THREE.Vector3(0, 0.1, 0));
+      this.frameModeView();
     } else if (mode === 'guide') {
       this.archGroup.position.set(0, 0, 0);
       this.guideBrushGroup.visible = true;

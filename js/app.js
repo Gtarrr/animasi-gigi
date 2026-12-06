@@ -79,6 +79,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const pillFull = document.getElementById('pill-view-full');
   const pillCross = document.getElementById('pill-view-cross');
   const viewTogglePill = document.querySelector('#hud-view-toggle .toggle-pill');
+  const viewportContainer = document.getElementById('viewport-container');
 
   // Quick Select Chips
   const partChips = document.querySelectorAll('.part-chip');
@@ -545,12 +546,13 @@ document.addEventListener('DOMContentLoaded', () => {
     // setAppMode() menyalakan/mematikan auto-rotate; samakan status tombol 🔄
     syncAutoRotateButton();
 
+    // Penanda mode untuk CSS (mis. tata letak panel pada ponsel landscape)
+    viewportContainer.dataset.mode = tab;
+
     // HUD mode baru sudah tampil: ukur ulang area yang tertutup, lalu bingkai ulang model
     // agar seluruh gigi & pin hotspot tidak tertutup panel (desktop maupun ponsel)
     updateSceneSafeInsets();
-    if (tab === 'explore' || tab === 'quiz') {
-      scene3d.frameAnatomyView();
-    }
+    scene3d.frameModeView();
   }
 
   // ============================================================
@@ -597,7 +599,53 @@ document.addEventListener('DOMContentLoaded', () => {
     scene3d.setSafeInsets({ top, bottom });
   }
 
-  window.addEventListener('resize', updateSceneSafeInsets);
+  // Saat ukuran layar berubah: ukur ulang area aman. Bingkai ulang kamera hanya jika lebar
+  // atau tinggi berubah signifikan (rotasi layar), bukan karena bilah alamat browser ponsel
+  // muncul/hilang saat menggulir, agar kamera tidak melompat ketika pengguna sedang memutar model.
+  let lastViewport = { w: window.innerWidth, h: window.innerHeight };
+  let resizeTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      updateSceneSafeInsets();
+      const w = window.innerWidth, h = window.innerHeight;
+      if (w !== lastViewport.w || Math.abs(h - lastViewport.h) > 150) {
+        scene3d.frameModeView();
+      }
+      lastViewport = { w, h };
+    }, 200);
+  });
+
+  // ============================================================
+  // PANEL BAWAH (BOTTOM SHEET) PONSEL: CIUTKAN / BUKA
+  // ============================================================
+  // Pada ponsel, panel mode tampil di bagian bawah layar. Tombol pegangan di atas panel
+  // menciutkannya (hanya bagian .sheet-peek yang tetap tampil) agar model 3D terlihat lebih luas.
+  document.querySelectorAll('.mode-hud-card').forEach(card => {
+    const handle = document.createElement('button');
+    handle.type = 'button';
+    handle.className = 'sheet-handle';
+    handle.setAttribute('aria-expanded', 'true');
+    handle.setAttribute('aria-label', 'Ciutkan panel');
+    handle.innerHTML = '<span class="sheet-grip" aria-hidden="true"></span>';
+    handle.addEventListener('click', () => {
+      const collapsed = card.classList.toggle('collapsed');
+      handle.setAttribute('aria-expanded', String(!collapsed));
+      handle.setAttribute('aria-label', collapsed ? 'Buka panel' : 'Ciutkan panel');
+      if (window.dentalAudio) window.dentalAudio.playClick();
+      requestAnimationFrame(() => {
+        updateSceneSafeInsets();
+        scene3d.frameModeView();
+      });
+    });
+    card.prepend(handle);
+  });
+
+  // Bingkai awal halaman (mode Rahang) setelah tata letak & font siap
+  requestAnimationFrame(() => {
+    updateSceneSafeInsets();
+    scene3d.frameModeView();
+  });
 
   // ============================================================
   // FITUR SIMULASI BERSIHKAN PLAK
@@ -764,14 +812,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     scene3d.setCariesStage(stageIdx);
 
-    // Fokuskan kamera sesuai stadium karies
-    if (stageIdx === 0 || stageIdx === 1) {
-      scene3d.animateCameraTo(new THREE.Vector3(0, 1.35, 4.7), new THREE.Vector3(0, 0.85, 0));
-    } else if (stageIdx === 2) {
-      scene3d.animateCameraTo(new THREE.Vector3(0.4, 0.85, 4.4), new THREE.Vector3(0, 0.65, 0));
-    } else if (stageIdx === 3) {
-      scene3d.animateCameraTo(new THREE.Vector3(0, -0.45, 5.4), new THREE.Vector3(0, -0.65, 0));
-    }
+    // Fokuskan kamera sesuai stadium karies (menyesuaikan ukuran layar)
+    scene3d.focusCariesStage(stageIdx);
   }
 
   cariesStepBtns.forEach(btn => {
@@ -830,7 +872,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (quizFeedbackBanner) {
       quizFeedbackBanner.style.display = 'none';
-      quizFeedbackBanner.className = 'quiz-feedback-banner';
+      quizFeedbackBanner.classList.remove('correct', 'wrong');
     }
     if (quizNextBtn) quizNextBtn.style.display = 'none';
     if (quizHintBtn) quizHintBtn.style.display = 'inline-block';
@@ -856,7 +898,7 @@ document.addEventListener('DOMContentLoaded', () => {
         quizProgressText.textContent = `${toothShortName} • Soal ${quizIndex + 1}/${total} • Skor: ${quizScore}`;
       }
       if (quizFeedbackBanner) {
-        quizFeedbackBanner.className = 'quiz-feedback-banner correct';
+        quizFeedbackBanner.classList.remove('wrong'); quizFeedbackBanner.classList.add('correct');
         quizFeedbackBanner.innerHTML = `✅ <strong>Benar! (${partName})</strong> — ${q.explanation}`;
         quizFeedbackBanner.style.display = 'block';
       }
@@ -868,7 +910,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } else {
       if (window.dentalAudio) window.dentalAudio.playError();
       if (quizFeedbackBanner) {
-        quizFeedbackBanner.className = 'quiz-feedback-banner wrong';
+        quizFeedbackBanner.classList.remove('correct'); quizFeedbackBanner.classList.add('wrong');
         quizFeedbackBanner.innerHTML = `❌ Itu adalah <strong>${partName}</strong>. Coba klik bagian lainnya atau gunakan tombol Petunjuk!`;
         quizFeedbackBanner.style.display = 'block';
       }

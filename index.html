@@ -31,32 +31,39 @@
       <!-- Nav Tabs -->
       <nav class="nav-tabs" aria-label="Navigasi Fitur">
         <button class="tab-btn active" data-tab="arch" id="tab-arch">
-          <span>🦷</span>
+          <span class="tab-icon" aria-hidden="true">🦷</span>
           <span class="tab-text">Rahang 3D (4 Jenis Gigi)</span>
+          <span class="tab-text-short">Rahang</span>
         </button>
         <button class="tab-btn" data-tab="explore" id="tab-explore">
-          <span>🔍</span>
+          <span class="tab-icon" aria-hidden="true">🔍</span>
           <span class="tab-text">Anatomi 3D</span>
+          <span class="tab-text-short">Anatomi</span>
         </button>
         <button class="tab-btn" data-tab="caries" id="tab-caries">
-          <span>🦠</span>
+          <span class="tab-icon" aria-hidden="true">🦠</span>
           <span class="tab-text">Simulasi Karies</span>
+          <span class="tab-text-short">Karies</span>
         </button>
         <button class="tab-btn" data-tab="clean" id="tab-clean">
-          <span>🪥</span>
+          <span class="tab-icon" aria-hidden="true">🪥</span>
           <span class="tab-text">Bersihkan Plak</span>
+          <span class="tab-text-short">Plak</span>
         </button>
         <button class="tab-btn" data-tab="guide" id="tab-guide">
-          <span>⏱️</span>
+          <span class="tab-icon" aria-hidden="true">⏱️</span>
           <span class="tab-text">Panduan 2 Menit</span>
+          <span class="tab-text-short">2 Menit</span>
         </button>
         <button class="tab-btn" data-tab="quiz" id="tab-quiz">
-          <span>🎯</span>
+          <span class="tab-icon" aria-hidden="true">🎯</span>
           <span class="tab-text">Kuis 3D</span>
+          <span class="tab-text-short">Kuis</span>
         </button>
         <button class="tab-btn" data-tab="myths" id="tab-myths">
-          <span>💡</span>
+          <span class="tab-icon" aria-hidden="true">💡</span>
           <span class="tab-text">Mitos vs Fakta</span>
+          <span class="tab-text-short">Mitos</span>
         </button>
       </nav>
 
@@ -72,7 +79,7 @@
     </header>
 
     <!-- ================= 3D VIEWPORT CONTAINER ================= -->
-    <main id="viewport-container">
+    <main id="viewport-container" data-mode="arch">
 
       <!-- WebGL Three.js Canvas Container -->
       <div id="webgl-canvas-container"></div>
@@ -87,15 +94,15 @@
         <div class="top-left-controls">
           <div class="toggle-pill" role="group" aria-label="Pilih Tampilan Gigi">
             <button type="button" class="pill-option" id="pill-view-full">
-              <span aria-hidden="true">✨</span> Tampilan Utuh
+              <span aria-hidden="true">✨</span> <span class="hide-compact">Tampilan </span>Utuh
             </button>
             <button type="button" class="pill-option active" id="pill-view-cross">
-              <span aria-hidden="true">🔬</span> Penampang Melintang
+              <span aria-hidden="true">🔬</span> Penampang<span class="hide-compact"> Melintang</span>
             </button>
           </div>
           <div class="active-tooth-bar">
             <button class="back-arch-btn" id="btn-back-to-arch" title="Kembali ke Kerangka Rahang 3D">
-              ⬅️ Kerangka Rahang
+              <span aria-hidden="true">⬅️</span> <span class="hide-compact">Kerangka </span>Rahang
             </button>
             <div class="tooth-type-mini-pills" role="group" aria-label="Ganti Jenis Gigi">
               <button class="mini-type-btn" data-type="incisor">Seri</button>
@@ -136,7 +143,7 @@
             Arahkan kursor untuk menyorot kelompok gigi pada rahang 3D, lalu <strong>klik salah satu jenis gigi</strong> di bawah atau langsung pada model 3D untuk membuka penampang anatomi detailnya:
           </p>
         </div>
-        <div class="tooth-type-cards-grid">
+        <div class="tooth-type-cards-grid sheet-peek">
           <button class="tooth-type-card type-incisor" data-tooth-type="incisor">
             <div class="tt-card-top">
               <span class="tt-dot"></span>
@@ -182,14 +189,14 @@
 
       <!-- ================= HUD MODE: BERSIHKAN PLAK ================= -->
       <div class="mode-hud-card" id="hud-clean-mode">
-        <div class="clean-header">
+        <div class="clean-header sheet-peek">
           <div class="clean-title">
             <span>🪥</span>
             <span>Simulasi Membersihkan Plak Kuman</span>
           </div>
           <span class="clean-score" id="clean-score-text">0% Bersih</span>
         </div>
-        <div class="progress-track">
+        <div class="progress-track sheet-peek">
           <div class="progress-fill" id="clean-progress-fill"></div>
         </div>
         <div class="clean-guide-box">
@@ -200,7 +207,7 @@
             <li>Gunakan <strong>Putar Gigi</strong> untuk memeriksa sisa plak di sisi samping.</li>
           </ul>
         </div>
-        <div class="clean-instructions">
+        <div class="clean-instructions sheet-peek">
           <div class="clean-tools-group">
             <button class="clean-tool-btn active" id="tool-brush-btn" title="Gigi terkunci stabil untuk menyikat">
               <span>🪥</span> Mode Sikat
@@ -215,7 +222,7 @@
 
       <!-- ================= HUD MODE: PANDUAN 2 MENIT ================= -->
       <div class="mode-hud-card" id="hud-guide-mode">
-        <div class="timer-display-row">
+        <div class="timer-display-row sheet-peek">
           <div>
             <div style="font-size: 0.72rem; color: #94a3b8; text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em;">Waktu Tersisa</div>
             <div class="timer-circle" id="timer-display">02:00</div>
@@ -236,7 +243,7 @@
             Arahkan bulu sikat 45 derajat ke perbatasan gusi dan gigi. Gunakan gerakan memutar lembut dan bersihkan permukaan kunyah.
           </div>
         </div>
-        <div class="timer-controls">
+        <div class="timer-controls sheet-peek">
           <button class="action-btn btn-primary" id="timer-start-btn">
             <span>▶️</span> Mulai Sikat
           </button>
@@ -248,14 +255,14 @@
 
       <!-- ================= HUD MODE: SIMULASI KARIES (STADIUM 0-3) ================= -->
       <div class="mode-hud-card" id="hud-caries-mode">
-        <div class="caries-header">
+        <div class="caries-header sheet-peek">
           <div class="clean-title">
             <span>🦠</span>
             <span>Simulasi Tahap Perkembangan Karies Gigi</span>
           </div>
           <span class="caries-badge" id="caries-stage-badge">Kondisi Optimal</span>
         </div>
-        <div class="caries-stage-selector" role="group" aria-label="Pilih Stadium Karies">
+        <div class="caries-stage-selector sheet-peek" role="group" aria-label="Pilih Stadium Karies">
           <button class="caries-step-btn active" data-stage="0">0 • Sehat</button>
           <button class="caries-step-btn" data-stage="1">1 • Email</button>
           <button class="caries-step-btn" data-stage="2">2 • Dentin</button>
@@ -282,7 +289,7 @@
           </div>
           <span class="quiz-score-pill" id="quiz-progress-text">Soal 1 / 6 • Skor: 0</span>
         </div>
-        <div class="quiz-question-box">
+        <div class="quiz-question-box sheet-peek">
           <div class="quiz-question-text" id="quiz-question-text">
             Bagian manakah yang tersusun atas 96% mineral hidroksiapatit, menjadi jaringan terkeras di tubuh manusia, namun tidak dapat tumbuh kembali jika terkikis?
           </div>
@@ -290,8 +297,8 @@
             💡 Petunjuk: Perhatikan lapisan mahkota terluar yang tampak putih berkilau.
           </div>
         </div>
-        <div class="quiz-feedback-banner" id="quiz-feedback-banner"></div>
-        <div class="quiz-controls">
+        <div class="quiz-feedback-banner sheet-peek" id="quiz-feedback-banner"></div>
+        <div class="quiz-controls sheet-peek">
           <button class="clean-btn-reset" id="quiz-hint-btn">Tampilkan Petunjuk</button>
           <button class="action-btn btn-primary" id="quiz-next-btn" style="display: none; flex: 0 0 auto; padding: 8px 18px;">
             Soal Berikutnya ➡️
