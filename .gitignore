@@ -1,0 +1,7 @@
+# Hasil tool analisis otomatis (bukan bagian aplikasi)
+.ua/
+
+# File sistem operasi
+Thumbs.db
+Desktop.ini
+.DS_Store

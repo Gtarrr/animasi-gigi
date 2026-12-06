@@ -1,0 +1,1684 @@
+/* ============================================================
+   style.css - DentaSphere 3D: Edukasi Kesehatan Gigi Modern
+   Modern Glassmorphism, Clinical Clean Aesthetic, Responsive UI
+   ============================================================ */
+
+/* Font lokal (variable font 400-800) agar tampilan identik meski tanpa internet */
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('../fonts/plus-jakarta-sans-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('../fonts/plus-jakarta-sans-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  --bg-gradient: radial-gradient(circle at 50% 20%, #1e293b 0%, #0f172a 60%, #020617 100%);
+  --surface-glass: rgba(255, 255, 255, 0.82);
+  --surface-glass-dark: rgba(15, 23, 42, 0.75);
+  --surface-glass-border: rgba(255, 255, 255, 0.25);
+  --primary: #0284c7;
+  --primary-light: #38bdf8;
+  --primary-glow: rgba(56, 189, 248, 0.35);
+  --accent-cyan: #06b6d4;
+  --accent-coral: #f43f5e;
+  --accent-green: #10b981;
+  --text-dark: #0f172a;
+  --text-muted: #64748b;
+  --text-light: #f8fafc;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-full: 9999px;
+  --shadow-subtle: 0 4px 20px rgba(0, 0, 0, 0.15);
+  --shadow-glow: 0 0 25px rgba(56, 189, 248, 0.25);
+  --font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --transition-smooth: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Reset & Dasar */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+body {
+  font-family: var(--font-family);
+  background: var(--bg-gradient);
+  color: var(--text-light);
+  min-height: 100vh;
+  overflow: hidden;
+  position: relative;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+}
+
+/* Container Utama */
+#app-container {
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  height: 100vh;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ============================================================
+   1. NAVBAR & HEADER
+   ============================================================ */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 24px;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  z-index: 50;
+  height: 64px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.brand-icon {
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, var(--primary-light), var(--primary));
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  box-shadow: var(--shadow-glow);
+}
+
+.brand-text h1 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  background: linear-gradient(135deg, #ffffff 60%, var(--primary-light));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.brand-text span {
+  font-size: 0.72rem;
+  color: var(--primary-light);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* Nav Tabs */
+.nav-tabs {
+  display: flex;
+  background: rgba(30, 41, 59, 0.7);
+  padding: 4px;
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  gap: 4px;
+}
+
+.tab-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: var(--transition-smooth);
+}
+
+.tab-btn:hover {
+  color: var(--text-light);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.tab-btn.active {
+  background: linear-gradient(135deg, var(--primary), #0284c7);
+  color: #ffffff;
+  box-shadow: 0 2px 10px var(--primary-glow);
+}
+
+/* Audio & Settings Buttons */
+.navbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: var(--transition-smooth);
+}
+
+.icon-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  transform: translateY(-1px);
+}
+
+.icon-btn.active {
+  background: var(--primary);
+  border-color: var(--primary-light);
+  color: #fff;
+  box-shadow: 0 0 12px var(--primary-glow);
+}
+
+/* ============================================================
+   2. VIEWPORT 3D & CANVAS
+   ============================================================ */
+#viewport-container {
+  flex: 1;
+  width: 100%;
+  height: calc(100vh - 64px);
+  position: relative;
+  overflow: hidden;
+}
+
+#webgl-canvas-container {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+/* Floating HUD Controls */
+.viewport-hud {
+  position: absolute;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.viewport-hud > * {
+  pointer-events: auto;
+}
+
+/* Top Left View Switcher (Utuh vs Penampang) + Bar Pemilih Jenis Gigi */
+.hud-view-toggle {
+  top: 18px;
+  left: 24px;
+}
+
+.top-left-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.active-tooth-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(15, 23, 42, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  padding: 5px 8px;
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: var(--shadow-subtle);
+}
+
+.back-arch-btn {
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #bae6fd;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: var(--transition-smooth);
+}
+
+.back-arch-btn:hover {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.tooth-type-mini-pills {
+  display: flex;
+  gap: 3px;
+}
+
+.mini-type-btn {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: var(--transition-smooth);
+}
+
+.mini-type-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.mini-type-btn.active {
+  background: rgba(255, 255, 255, 0.16);
+  color: #38bdf8;
+}
+
+.toggle-pill {
+  display: inline-flex;
+  background: rgba(15, 23, 42, 0.75);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  padding: 5px;
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: var(--shadow-subtle);
+  gap: 4px;
+}
+
+.pill-option {
+  font: inherit;
+  background: transparent;
+  border: none;
+  padding: 8px 16px;
+  border-radius: var(--radius-full);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: var(--transition-smooth);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pill-option:hover {
+  color: var(--text-light);
+}
+
+.pill-option.active {
+  background: var(--primary);
+  color: #ffffff;
+  box-shadow: 0 2px 8px var(--primary-glow);
+}
+
+/* Top Right Help / Hint */
+.hud-hint {
+  top: 20px;
+  right: 24px;
+}
+
+.hint-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(15, 23, 42, 0.7);
+  backdrop-filter: blur(12px);
+  padding: 8px 16px;
+  border-radius: var(--radius-full);
+  font-size: 0.8rem;
+  color: #94a3b8;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Bottom Center Floating Quick Select */
+.hud-quick-select {
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.quick-parts-list {
+  display: flex;
+  gap: 8px;
+  background: rgba(15, 23, 42, 0.78);
+  backdrop-filter: blur(16px);
+  padding: 6px 12px;
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+}
+
+.part-chip {
+  background: transparent;
+  border: none;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #94a3b8;
+  padding: 6px 12px;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: var(--transition-smooth);
+}
+
+.part-chip:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.part-chip.active {
+  background: var(--primary);
+  color: #fff;
+}
+
+/* Bottom Right Camera Controls */
+.hud-camera-controls {
+  bottom: 24px;
+  right: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.camera-btn {
+  width: 42px;
+  height: 42px;
+  background: rgba(15, 23, 42, 0.78);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--text-light);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: var(--transition-smooth);
+}
+
+.camera-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+  transform: scale(1.05);
+}
+
+/* ============================================================
+   3. 3D HOTSPOT PINS (OVERLAY ANATOMI & 4 JENIS GIGI RAHANG)
+   ============================================================ */
+#hotspots-container,
+#arch-hotspots-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 15;
+}
+
+.arch-type-pin .hotspot-label {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 6px 12px;
+  border-radius: var(--radius-md);
+  line-height: 1.25;
+}
+
+.arch-type-pin .hotspot-label strong {
+  font-size: 0.76rem;
+  color: #ffffff;
+}
+
+.arch-type-pin .hotspot-label small {
+  font-size: 0.66rem;
+  color: #bae6fd;
+  font-weight: 500;
+}
+
+.arch-type-pin.type-incisor .hotspot-dot,
+.arch-type-pin.type-incisor .hotspot-pulse { background: #38bdf8; border-color: #ffffff; }
+.arch-type-pin.type-canine .hotspot-dot,
+.arch-type-pin.type-canine .hotspot-pulse { background: #f43f5e; border-color: #ffffff; }
+.arch-type-pin.type-premolar .hotspot-dot,
+.arch-type-pin.type-premolar .hotspot-pulse { background: #a855f7; border-color: #ffffff; }
+.arch-type-pin.type-molar .hotspot-dot,
+.arch-type-pin.type-molar .hotspot-pulse { background: #10b981; border-color: #ffffff; }
+
+.hotspot-pin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  min-height: 44px;
+  padding: 6px 10px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: opacity 0.2s ease, transform 0.05s linear;
+  will-change: transform;
+}
+
+.hotspot-pulse {
+  position: absolute;
+  left: 9px;
+  width: 22px;
+  height: 22px;
+  background: var(--primary-light);
+  border-radius: 50%;
+  opacity: 0.6;
+  animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+  pointer-events: none;
+}
+
+.hotspot-dot {
+  width: 12px;
+  height: 12px;
+  background: #ffffff;
+  border: 2px solid var(--primary);
+  border-radius: 50%;
+  box-shadow: 0 0 10px var(--primary-glow);
+  position: relative;
+  z-index: 2;
+  transition: var(--transition-smooth);
+}
+
+.hotspot-label {
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(8px);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+  white-space: nowrap;
+  transition: var(--transition-smooth);
+}
+
+.hotspot-pin:hover .hotspot-dot,
+.hotspot-pin.active .hotspot-dot {
+  transform: scale(1.3);
+  background: var(--primary-light);
+  border-color: #ffffff;
+}
+
+.hotspot-pin:hover .hotspot-label,
+.hotspot-pin.active .hotspot-label {
+  background: var(--primary);
+  border-color: var(--primary-light);
+  transform: translateX(2px);
+}
+
+/* Mode Kuis: sembunyikan nama bagian pada pin agar label tidak membocorkan jawaban.
+   Titik pin tetap tampil & dapat diklik sebagai alternatif menjawab. */
+#hotspots-container.quiz-hide-labels .hotspot-label {
+  display: none;
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(0.5); opacity: 0.8; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+
+/* ============================================================
+   4. SIDE DRAWER / PANEL EDUKASI (ANATOMY DETAILS)
+   ============================================================ */
+.info-drawer {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+  width: 420px;
+  max-width: calc(100vw - 48px);
+  max-height: calc(100vh - 104px);
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+  color: var(--text-dark);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(460px);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+  overflow: hidden;
+}
+
+.info-drawer.open {
+  transform: translateX(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.drawer-header {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid #e2e8f0;
+  position: relative;
+}
+
+.drawer-badge {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  background: #e0f2fe;
+  color: #0369a1;
+  margin-bottom: 8px;
+}
+
+.drawer-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.drawer-title {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.25;
+}
+
+.drawer-latin {
+  font-size: 0.82rem;
+  color: #64748b;
+  font-style: italic;
+  margin-top: 2px;
+}
+
+.close-btn {
+  background: #f1f5f9;
+  border: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #64748b;
+  transition: var(--transition-smooth);
+}
+
+.close-btn:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+/* Drawer Content Scrollable */
+.drawer-body {
+  padding: 20px 24px;
+  overflow-y: auto;
+  user-select: text;
+  -webkit-user-select: text;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.drawer-summary {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: #334155;
+  background: #f8fafc;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  border-left: 4px solid var(--primary);
+}
+
+.drawer-section-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #0f172a;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.drawer-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.drawer-list li {
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: #475569;
+  position: relative;
+  padding-left: 18px;
+}
+
+.drawer-list li::before {
+  content: '•';
+  color: var(--primary);
+  font-size: 1.2rem;
+  position: absolute;
+  left: 4px;
+  top: -2px;
+}
+
+/* Card Issue */
+.issue-card {
+  background: #fff1f2;
+  border: 1px solid #fecdd3;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 6px;
+}
+
+.issue-card strong {
+  display: block;
+  color: #be123c;
+  font-size: 0.82rem;
+  margin-bottom: 2px;
+}
+
+.issue-card p {
+  color: #881337;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+/* Drawer Footer */
+.drawer-footer {
+  padding: 14px 24px;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  gap: 10px;
+}
+
+.action-btn {
+  flex: 1;
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: var(--transition-smooth);
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+  border: none;
+}
+
+.btn-primary:hover {
+  background: #0284c7;
+  box-shadow: 0 4px 12px var(--primary-glow);
+}
+
+.btn-primary.speaking {
+  background: #f43f5e;
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.02); }
+  100% { transform: scale(1); }
+}
+
+/* ============================================================
+   5. OVERLAY MODES: CLEANING SIMULATION & BRUSHING GUIDE
+   ============================================================ */
+
+/* Modal & Banner HUD */
+.mode-hud-card {
+  position: absolute;
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4);
+  color: #ffffff;
+  z-index: 25;
+}
+
+/* HUD Mode Pembersihan Plak (Rasio 9:16 seperti HP • Posisi Left Center) */
+#hud-clean-mode {
+  top: 58%;
+  left: 24px;
+  bottom: auto;
+  transform: translateY(-50%);
+  width: 285px;
+  aspect-ratio: 9 / 16;
+  max-height: calc(100vh - 150px);
+  max-width: calc(100vw - 48px);
+  padding: 18px 16px;
+  display: none;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+#hud-clean-mode::-webkit-scrollbar {
+  display: none;
+}
+
+.clean-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.clean-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.92rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.clean-score {
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: var(--primary-light);
+}
+
+.progress-track {
+  width: 100%;
+  height: 12px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #10b981, var(--primary-light));
+  width: 0%;
+  transition: width 0.2s ease;
+  border-radius: var(--radius-full);
+}
+
+.clean-guide-box {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  border-left: 4px solid var(--primary-light);
+  font-size: 0.76rem;
+  color: #cbd5e1;
+  line-height: 1.45;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  justify-content: center;
+}
+
+.clean-guide-box strong {
+  color: #ffffff;
+}
+
+.clean-guide-box ul {
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.clean-instructions {
+  font-size: 0.78rem;
+  color: #94a3b8;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.clean-tools-group {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.clean-tool-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #cbd5e1;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: var(--transition-smooth);
+}
+
+.clean-tool-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+}
+
+.clean-tool-btn.active {
+  background: var(--primary);
+  border-color: var(--primary-light);
+  color: #ffffff;
+  box-shadow: 0 0 12px var(--primary-glow);
+}
+
+.clean-btn-reset {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #fff;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+}
+
+.clean-btn-reset:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* HUD Panduan 2 Menit (Rasio 9:16 seperti HP • Posisi Left Center) */
+#hud-guide-mode {
+  top: 58%;
+  left: 24px;
+  bottom: auto;
+  transform: translateY(-50%);
+  width: 285px;
+  aspect-ratio: 9 / 16;
+  max-height: calc(100vh - 150px);
+  max-width: calc(100vw - 48px);
+  padding: 18px 16px;
+  display: none;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+#hud-guide-mode::-webkit-scrollbar {
+  display: none;
+}
+
+.timer-display-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.timer-display-row > div {
+  width: 100%;
+  align-items: flex-start !important;
+}
+
+.timer-circle {
+  font-size: 2.35rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--primary-light);
+  letter-spacing: -0.02em;
+}
+
+.quadrant-indicator {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  width: 100%;
+}
+
+.quadrant-box {
+  font: inherit;
+  background: transparent;
+  cursor: pointer;
+  height: 32px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+.quadrant-box.active {
+  background: var(--primary);
+  border-color: var(--primary-light);
+  color: #fff;
+  box-shadow: 0 0 10px var(--primary-glow);
+}
+
+.guide-step-card {
+  background: rgba(255, 255, 255, 0.06);
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border-left: 4px solid var(--primary-light);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.guide-step-title {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 6px;
+}
+
+.guide-step-desc {
+  font-size: 0.78rem;
+  color: #cbd5e1;
+  line-height: 1.48;
+}
+
+.timer-controls {
+  display: flex;
+  gap: 8px;
+}
+
+/* HUD Landing Page Kerangka Full Gigi & 4 Jenis Gigi (Rasio 9:16 seperti HP • Posisi Left Center) */
+#hud-arch-mode {
+  top: 50%;
+  left: 24px;
+  bottom: auto;
+  transform: translateY(-50%);
+  width: 285px;
+  aspect-ratio: 9 / 16;
+  max-height: calc(100vh - 108px);
+  max-width: calc(100vw - 48px);
+  padding: 18px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+#hud-arch-mode::-webkit-scrollbar {
+  display: none;
+}
+
+.arch-landing-header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.arch-hero-badge {
+  align-self: flex-start;
+  font-size: 0.64rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 4px 9px;
+  border-radius: var(--radius-full);
+  background: rgba(56, 189, 248, 0.16);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.arch-hero-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+.arch-hero-desc {
+  font-size: 0.74rem;
+  color: #cbd5e1;
+  line-height: 1.42;
+}
+
+.tooth-type-cards-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  justify-content: space-evenly;
+}
+
+.tooth-type-card {
+  background: rgba(30, 41, 59, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-md);
+  padding: 9px 12px;
+  text-align: left;
+  font-family: inherit;
+  color: #f8fafc;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: var(--transition-smooth);
+}
+
+.tooth-type-card:hover,
+.tooth-type-card.active {
+  transform: translateY(-2px);
+  background: rgba(30, 41, 59, 0.95);
+  border-color: var(--primary-light);
+  box-shadow: 0 8px 20px rgba(2, 132, 199, 0.28);
+}
+
+.tt-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.tt-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.type-incisor .tt-dot { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+.type-canine .tt-dot { background: #f43f5e; box-shadow: 0 0 8px #f43f5e; }
+.type-premolar .tt-dot { background: #a855f7; box-shadow: 0 0 8px #a855f7; }
+.type-molar .tt-dot { background: #10b981; box-shadow: 0 0 8px #10b981; }
+
+.tt-count {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #94a3b8;
+  background: rgba(255, 255, 255, 0.07);
+  padding: 2px 7px;
+  border-radius: var(--radius-full);
+}
+
+.tt-name {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.tt-func {
+  font-size: 0.7rem;
+  color: #94a3b8;
+  line-height: 1.35;
+}
+
+/* HUD Mode Simulasi Karies (Stadium 0-3) - Rasio 9:16 seperti HP • Posisi Left Center */
+#hud-caries-mode {
+  top: 58%;
+  left: 24px;
+  bottom: auto;
+  transform: translateY(-50%);
+  width: 285px;
+  aspect-ratio: 9 / 16;
+  max-height: calc(100vh - 150px);
+  max-width: calc(100vw - 48px);
+  padding: 18px 16px;
+  display: none;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+#hud-caries-mode::-webkit-scrollbar {
+  display: none;
+}
+
+.caries-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.caries-badge {
+  align-self: flex-start;
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  background: rgba(16, 185, 129, 0.2);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.4);
+}
+
+.caries-badge[data-severity="1"] {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fbbf24;
+  border-color: rgba(245, 158, 11, 0.4);
+}
+
+.caries-badge[data-severity="2"] {
+  background: rgba(249, 115, 22, 0.22);
+  color: #fb923c;
+  border-color: rgba(249, 115, 22, 0.45);
+}
+
+.caries-badge[data-severity="3"] {
+  background: rgba(244, 63, 94, 0.25);
+  color: #fda4af;
+  border-color: rgba(244, 63, 94, 0.5);
+}
+
+.caries-stage-selector {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  background: rgba(15, 23, 42, 0.65);
+  padding: 5px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.caries-step-btn {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 8px 6px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: var(--transition-smooth);
+}
+
+.caries-step-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.caries-step-btn.active {
+  background: linear-gradient(135deg, var(--primary), #0369a1);
+  color: #ffffff;
+  box-shadow: 0 2px 10px var(--primary-glow);
+}
+
+.caries-info-box {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  border-left: 4px solid var(--primary-light);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  flex: 1;
+}
+
+.caries-stage-title {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.caries-symptom {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #fbbf24;
+  line-height: 1.35;
+}
+
+.caries-desc {
+  font-size: 0.76rem;
+  color: #cbd5e1;
+  line-height: 1.45;
+}
+
+.caries-action {
+  font-size: 0.74rem;
+  color: #bae6fd;
+  background: rgba(2, 132, 199, 0.18);
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  line-height: 1.4;
+}
+
+/* HUD Mode Kuis Interaktif 3D - Rasio 9:16 seperti HP • Posisi Left Center */
+#hud-quiz-mode {
+  top: 58%;
+  left: 24px;
+  bottom: auto;
+  transform: translateY(-50%);
+  width: 285px;
+  aspect-ratio: 9 / 16;
+  max-height: calc(100vh - 150px);
+  max-width: calc(100vw - 48px);
+  padding: 18px 16px;
+  display: none;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+#hud-quiz-mode::-webkit-scrollbar {
+  display: none;
+}
+
+.quiz-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.quiz-score-pill {
+  align-self: flex-start;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--primary-light);
+  background: rgba(56, 189, 248, 0.14);
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+}
+
+.quiz-question-box {
+  background: rgba(255, 255, 255, 0.06);
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border-left: 4px solid var(--primary-light);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  flex: 1;
+}
+
+.quiz-question-text {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #f8fafc;
+  line-height: 1.48;
+}
+
+.quiz-hint-text {
+  display: none;
+  font-size: 0.74rem;
+  color: #fde047;
+  background: rgba(234, 179, 8, 0.14);
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  line-height: 1.4;
+}
+
+.quiz-feedback-banner {
+  display: none;
+  font-size: 0.76rem;
+  line-height: 1.42;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+}
+
+.quiz-feedback-banner.correct {
+  background: rgba(16, 185, 129, 0.22);
+  border: 1px solid rgba(16, 185, 129, 0.5);
+  color: #a7f3d0;
+}
+
+.quiz-feedback-banner.wrong {
+  background: rgba(244, 63, 94, 0.22);
+  border: 1px solid rgba(244, 63, 94, 0.5);
+  color: #fecdd3;
+}
+
+.quiz-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+/* ============================================================
+   6. MITOS VS FAKTA MODAL OVERLAY
+   ============================================================ */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(2, 6, 23, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.modal-card {
+  width: 800px;
+  max-width: 100%;
+  max-height: 85vh;
+  background: #ffffff;
+  color: var(--text-dark);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: modal-enter 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes modal-enter {
+  from { opacity: 0; transform: scale(0.95) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.modal-header {
+  padding: 20px 28px;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-header h2 {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: #0f172a;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.modal-body {
+  padding: 24px 28px;
+  overflow-y: auto;
+  user-select: text;
+  -webkit-user-select: text;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.myth-card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: var(--transition-smooth);
+}
+
+.myth-card:hover {
+  border-color: var(--primary-light);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+}
+
+.myth-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.myth-tag {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  background: #fee2e2;
+  color: #b91c1c;
+  white-space: nowrap;
+}
+
+.myth-question {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #1e293b;
+  line-height: 1.4;
+}
+
+.fact-response {
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  color: #065f46;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.fact-explanation {
+  font-size: 0.82rem;
+  color: #64748b;
+  line-height: 1.45;
+  padding-left: 4px;
+}
+
+/* ============================================================
+   7. DIALOG SUKSES (VICTORY MODAL)
+   ============================================================ */
+.victory-card {
+  text-align: center;
+  padding: 36px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.victory-icon {
+  font-size: 3.5rem;
+  animation: bounce 1s infinite alternate;
+}
+
+@keyframes bounce {
+  from { transform: translateY(0); }
+  to { transform: translateY(-10px); }
+}
+
+.victory-title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.victory-desc {
+  font-size: 0.92rem;
+  color: #475569;
+  line-height: 1.6;
+  max-width: 440px;
+}
+
+/* ============================================================
+   8. RESPONSIVE DESIGN
+   ============================================================ */
+@media (max-width: 900px) {
+  .nav-tabs span.tab-text {
+    display: none;
+  }
+  .tab-btn {
+    padding: 8px 12px;
+  }
+  .info-drawer {
+    width: 100%;
+    max-width: 100vw;
+    top: auto;
+    bottom: 0;
+    right: 0;
+    left: 0;
+    max-height: 60vh;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    transform: translateY(105%);
+  }
+  .info-drawer.open {
+    transform: translateY(0);
+  }
+  .hud-view-toggle {
+    left: 16px;
+    top: 16px;
+  }
+  .hud-hint {
+    display: none;
+  }
+  .hud-quick-select {
+    bottom: 16px;
+    max-width: calc(100vw - 88px);
+    left: 16px;
+    transform: none;
+  }
+  .quick-parts-list {
+    overflow-x: auto;
+    max-width: 100%;
+    scrollbar-width: none;
+  }
+  .quick-parts-list::-webkit-scrollbar {
+    display: none;
+  }
+  .part-chip {
+    white-space: nowrap;
+    min-height: 36px;
+  }
+  #hud-arch-mode, #hud-clean-mode, #hud-guide-mode, #hud-caries-mode, #hud-quiz-mode {
+    left: 16px;
+    top: 52%;
+    bottom: auto;
+    transform: translateY(-50%);
+    width: 250px;
+    aspect-ratio: 9 / 16;
+    max-height: calc(100vh - 130px);
+  }
+}
+
+/* Ponsel portrait: panel mode menjadi "bottom sheet" selebar layar agar tidak menutupi
+   model 3D & pin hotspot di tengah layar. Model otomatis dibingkai di area atasnya
+   (lihat updateSceneSafeInsets() di app.js & getAnatomyHomeView() di scene3d.js). */
+@media (max-width: 600px) {
+  #hud-arch-mode, #hud-clean-mode, #hud-guide-mode, #hud-caries-mode, #hud-quiz-mode {
+    left: 12px;
+    right: 12px;
+    top: auto;
+    bottom: 12px;
+    transform: none;
+    width: auto;
+    max-width: none;
+    aspect-ratio: auto;
+    max-height: 42vh;
+    overflow-y: auto;
+  }
+}
+
+/* Aksesibilitas: Matikan animasi dekoratif jika pengguna memilih prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ============================================================
+   9. KURSOR SIKAT GIGI INTERAKTIF (CLEANING MODE)
+   ============================================================ */
+#brush-cursor-indicator {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  font-size: 32px;
+  transform: translate(-14px, -28px);
+  display: none;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.45));
+  transition: transform 0.04s ease;
+  user-select: none;
+}
+
+
+
+/* ============================================================
+   AKSESIBILITAS
+   ============================================================ */
+
+/* Indikator fokus yang jelas saat navigasi dengan keyboard (Tab) */
+button:focus-visible,
+[role="button"]:focus-visible {
+  outline: 3px solid var(--primary-light);
+  outline-offset: 2px;
+}
+
+/* Cegah zoom ketuk-ganda pada tombol di perangkat sentuh (pinch-zoom halaman tetap diizinkan) */
+button {
+  touch-action: manipulation;
+}
+
+/* Teks materi edukasi boleh diseleksi/disalin (default global: user-select none untuk UI 3D) */
+.drawer-body,
+.drawer-body *,
+.modal-body,
+.modal-body *,
+.caries-info-box,
+.caries-info-box *,
+.quiz-question-box,
+.quiz-question-box *,
+.guide-step-card,
+.guide-step-card * {
+  user-select: text;
+  -webkit-user-select: text;
+}
