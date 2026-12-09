@@ -43,6 +43,11 @@
   --shadow-glow: 0 0 25px rgba(56, 189, 248, 0.25);
   --font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --transition-smooth: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  /* Tampilan bersama semua pop up (panel detail anatomi, modal Mitos/Fakta, modal kemenangan) */
+  --popup-bg: rgba(255, 255, 255, 0.97);
+  --popup-border: 1px solid rgba(255, 255, 255, 0.4);
+  --popup-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+  --popup-divider: 1px solid #e2e8f0;
 }
 
 /* Reset & Dasar */
@@ -572,12 +577,12 @@ body {
   width: 420px;
   max-width: calc(100vw - 48px);
   max-height: calc(100vh - 104px);
-  background: rgba(255, 255, 255, 0.95);
+  background: var(--popup-bg);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-radius: var(--radius-lg);
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+  border: var(--popup-border);
+  box-shadow: var(--popup-shadow);
   color: var(--text-dark);
   z-index: 30;
   display: flex;
@@ -596,8 +601,8 @@ body {
 }
 
 .drawer-header {
-  padding: 20px 24px 16px;
-  border-bottom: 1px solid #e2e8f0;
+  padding: 18px 24px;
+  border-bottom: var(--popup-divider);
   position: relative;
 }
 
@@ -621,7 +626,7 @@ body {
 }
 
 .drawer-title {
-  font-size: 1.35rem;
+  font-size: 1.25rem;
   font-weight: 800;
   color: #0f172a;
   line-height: 1.25;
@@ -733,11 +738,15 @@ body {
 }
 
 /* Drawer Footer */
-.drawer-footer {
+/* Bagian bawah pop up (tombol aksi), sama untuk panel & modal */
+.drawer-footer,
+.modal-footer {
   padding: 14px 24px;
-  border-top: 1px solid #e2e8f0;
+  border-top: var(--popup-divider);
   display: flex;
+  justify-content: center;
   gap: 10px;
+  flex-shrink: 0;
 }
 
 .action-btn {
@@ -1666,10 +1675,11 @@ body {
   width: 800px;
   max-width: 100%;
   max-height: 85vh;
-  background: #ffffff;
+  background: var(--popup-bg);
+  border: var(--popup-border);
   color: var(--text-dark);
   border-radius: var(--radius-lg);
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--popup-shadow);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -1681,9 +1691,50 @@ body {
   to { opacity: 1; transform: scale(1) translateY(0); }
 }
 
+@keyframes sheet-enter {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+/* Animasi buka & tutup modal (durasi tutup = MODAL_CLOSE_MS di app.js) */
+.modal-overlay {
+  animation: overlay-fade-in 0.25s ease;
+}
+.modal-overlay.closing {
+  animation: overlay-fade-out 0.25s ease forwards;
+  pointer-events: none;
+}
+.modal-overlay.closing .modal-card {
+  animation: modal-exit 0.25s ease forwards;
+}
+
+@keyframes overlay-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes overlay-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes modal-exit {
+  from { opacity: 1; transform: scale(1) translateY(0); }
+  to { opacity: 0; transform: scale(0.95) translateY(10px); }
+}
+
+@keyframes sheet-exit {
+  from { transform: translateY(0); }
+  to { transform: translateY(100%); }
+}
+
+.modal-card.modal-sm {
+  width: 460px;
+}
+
 .modal-header {
   padding: 18px 24px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: var(--popup-divider);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1692,7 +1743,7 @@ body {
 }
 
 .modal-header h2 {
-  font-size: 1.2rem;
+  font-size: 1.25rem;
   font-weight: 800;
   color: #0f172a;
   display: flex;
@@ -1819,7 +1870,7 @@ body {
 }
 
 .modal-body {
-  padding: 24px 28px;
+  padding: 20px 24px;
   overflow-y: auto;
   user-select: text;
   -webkit-user-select: text;
@@ -1888,17 +1939,17 @@ body {
 /* ============================================================
    7. DIALOG SUKSES (VICTORY MODAL)
    ============================================================ */
-.victory-card {
+/* Isi modal kemenangan: header & tombol memakai .modal-header / .modal-footer bersama */
+.victory-body {
   text-align: center;
-  padding: 36px 32px;
-  display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
+  padding-top: 24px;
+  padding-bottom: 24px;
 }
 
 .victory-icon {
-  font-size: 3.5rem;
+  font-size: 3.2rem;
   animation: bounce 1s infinite alternate;
 }
 
@@ -1908,7 +1959,7 @@ body {
 }
 
 .victory-title {
-  font-size: 1.5rem;
+  font-size: 1.3rem;
   font-weight: 800;
   color: #0f172a;
 }
@@ -2054,7 +2105,8 @@ body {
   .info-drawer.open {
     transform: translateY(0);
   }
-  .info-drawer::before {
+  .info-drawer::before,
+  .modal-card::before {
     content: '';
     display: block;
     flex-shrink: 0;
@@ -2064,20 +2116,24 @@ body {
     border-radius: var(--radius-full);
     background: #cbd5e1;
   }
-  .drawer-header {
+  .drawer-header,
+  .modal-header {
     padding: 10px 18px 12px;
   }
-  .drawer-title {
+  .drawer-title,
+  .modal-header h2 {
     font-size: 1.15rem;
   }
-  .drawer-body {
+  .drawer-body,
+  .modal-body {
     padding: 14px 18px;
     gap: 14px;
   }
   .drawer-summary {
     font-size: 0.88rem;
   }
-  .drawer-footer {
+  .drawer-footer,
+  .modal-footer {
     padding: 10px 18px 12px;
   }
 
@@ -2129,23 +2185,22 @@ body {
     max-height: calc(100% - 32px);
   }
 
-  /* Modal lebih ringkas */
+  /* Modal muncul dari bawah layar, sama seperti panel detail anatomi */
   .modal-overlay {
-    padding: 12px;
+    padding: 0;
+    align-items: flex-end;
   }
-  .modal-card {
-    max-height: 90vh;
-    max-height: 90dvh;
+  .modal-card,
+  .modal-card.modal-sm {
+    width: 100%;
+    max-height: 85vh;
+    max-height: 85dvh;
+    border-radius: 22px 22px 0 0;
+    border-bottom: none;
+    animation: sheet-enter 0.4s cubic-bezier(0.16, 1, 0.3, 1);
   }
-  .modal-header {
-    padding: 14px 18px;
-  }
-  .modal-header h2 {
-    font-size: 1.1rem;
-  }
-  .modal-body {
-    padding: 16px 18px;
-    gap: 12px;
+  .modal-overlay.closing .modal-card {
+    animation: sheet-exit 0.25s ease forwards;
   }
   .myth-card {
     padding: 14px 16px;
@@ -2441,9 +2496,9 @@ body {
     font-size: 0.82rem;
     padding: 10px 12px;
   }
-  .victory-card {
-    padding: 28px 20px;
-    gap: 12px;
+  .victory-body {
+    padding-top: 18px;
+    padding-bottom: 18px;
   }
   .victory-icon {
     font-size: 2.8rem;
@@ -2583,12 +2638,30 @@ body {
     display: none;
   }
 
+  /* Layar pendek: modal kembali menjadi kartu di tengah (bottom sheet terlalu pendek) */
+  .modal-overlay {
+    padding: 8px;
+    align-items: center;
+  }
   .modal-card {
     max-height: 94vh;
     max-height: 94dvh;
+    border-radius: var(--radius-lg);
+    border-bottom: var(--popup-border);
+    animation: modal-enter 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   }
-  .victory-card {
-    padding: 18px 20px;
+  .modal-card.modal-sm {
+    width: 460px;
+  }
+  .modal-overlay.closing .modal-card {
+    animation: modal-exit 0.25s ease forwards;
+  }
+  .modal-card::before {
+    display: none;
+  }
+  .victory-body {
+    padding-top: 12px;
+    padding-bottom: 12px;
     gap: 8px;
   }
   .victory-icon {

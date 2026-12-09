@@ -494,10 +494,10 @@
     </main>
 
     <!-- ================= MODAL: KUIS MITOS VS FAKTA ================= -->
-    <div class="modal-overlay" id="myth-modal">
+    <div class="modal-overlay" id="myth-modal" role="dialog" aria-modal="true" aria-labelledby="myth-modal-title">
       <div class="modal-card">
         <div class="modal-header">
-          <h2><span>💡</span> Mitos atau Fakta Kesehatan Gigi</h2>
+          <h2 id="myth-modal-title"><span aria-hidden="true">💡</span> Mitos atau Fakta Kesehatan Gigi</h2>
           <div class="myth-mode-tabs" role="tablist" aria-label="Pilih Mode Mitos atau Fakta">
             <button type="button" class="myth-tab-btn active" id="myth-tab-quiz">🎯 Kuis Interaktif</button>
             <button type="button" class="myth-tab-btn" id="myth-tab-list">📖 Daftar Materi</button>
@@ -514,17 +514,23 @@
     </div>
 
     <!-- ================= MODAL: SUKSES BERSIH ================= -->
-    <div class="modal-overlay" id="victory-modal">
-      <div class="modal-card victory-card">
-        <div class="victory-icon">🎉✨</div>
-        <h2 class="victory-title">Gigi Bersih Sempurna!</h2>
-        <p class="victory-desc">
-          Luar biasa! Anda telah berhasil membersihkan seluruh lapisan plak kuman. Di kehidupan nyata, lakukan
-          penyikatan teratur 2 kali sehari dan flossing agar senyum Anda tetap sehat dan berkilau!
-        </p>
-        <button class="action-btn btn-primary" id="victory-close-btn" style="min-width: 160px; padding: 12px 24px;">
-          Lanjut Jelajah
-        </button>
+    <div class="modal-overlay" id="victory-modal" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+      <div class="modal-card modal-sm">
+        <div class="modal-header">
+          <h2><span aria-hidden="true">🏆</span> Selamat!</h2>
+          <button class="close-btn" id="victory-modal-close" title="Tutup">✕</button>
+        </div>
+        <div class="modal-body victory-body">
+          <div class="victory-icon" aria-hidden="true">🎉✨</div>
+          <h3 class="victory-title" id="victory-title">Gigi Bersih Sempurna!</h3>
+          <p class="victory-desc">
+            Luar biasa! Anda telah berhasil membersihkan seluruh lapisan plak kuman. Di kehidupan nyata, lakukan
+            penyikatan teratur 2 kali sehari dan flossing agar senyum Anda tetap sehat dan berkilau!
+          </p>
+        </div>
+        <div class="modal-footer">
+          <button class="action-btn btn-primary" id="victory-close-btn">Lanjut Jelajah</button>
+        </div>
       </div>
     </div>
 

@@ -139,8 +139,116 @@ document.addEventListener('DOMContentLoaded', () => {
     if (iconEl) iconEl.textContent = icon;
     if (titleEl) titleEl.textContent = title;
     if (descEl) descEl.textContent = desc;
-    victoryModal.style.display = 'flex';
+    openModal(victoryModal, victoryCloseBtn);
   }
+
+  // ============================================================
+  // MODAL: BUKA/TUTUP, ANIMASI TUTUP & FOKUS KEYBOARD (dipakai semua modal)
+  // ============================================================
+  const MODAL_CLOSE_MS = 250; // samakan dengan durasi animasi .closing di style.css
+  const FOCUSABLE_SELECTOR = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  const modalReturnFocus = new Map(); // modal -> elemen yang difokus sebelum modal dibuka
+  const modalCloseTimers = new Map();
+  const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function isModalOpen(modal) {
+    return !!modal && modal.style.display === 'flex' && !modal.classList.contains('closing');
+  }
+
+  /** Modal paling atas yang sedang terbuka (modal kemenangan tampil di atas Mitos/Fakta) */
+  function getTopOpenModal() {
+    if (isModalOpen(victoryModal)) return victoryModal;
+    if (isModalOpen(mythModal)) return mythModal;
+    return null;
+  }
+
+  function getFocusableIn(container) {
+    return Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR))
+      .filter(el => el.getClientRects().length > 0);
+  }
+
+  // Selama ada modal terbuka, konten di belakangnya tidak bisa difokus/diklik
+  // dan tidak dibacakan pembaca layar
+  function updateBackgroundInert() {
+    const anyOpen = isModalOpen(victoryModal) || isModalOpen(mythModal);
+    document.querySelectorAll('#app-container > .navbar, #viewport-container').forEach(el => {
+      el.inert = anyOpen;
+    });
+  }
+
+  function openModal(modal, initialFocusEl) {
+    clearTimeout(modalCloseTimers.get(modal));
+    const wasOpen = modal.style.display === 'flex';
+    modal.classList.remove('closing');
+    if (!wasOpen) {
+      const prev = document.activeElement;
+      modalReturnFocus.set(modal, (prev && prev !== document.body) ? prev : null);
+    }
+    modal.style.display = 'flex';
+    updateBackgroundInert();
+    const target = initialFocusEl || getFocusableIn(modal)[0];
+    if (target) target.focus({ preventScroll: true });
+  }
+
+  function closeModal(modal) {
+    if (!isModalOpen(modal)) return;
+    modal.classList.add('closing');
+    updateBackgroundInert();
+
+    const finish = () => {
+      modal.classList.remove('closing');
+      modal.style.display = 'none';
+      updateBackgroundInert();
+      // Kembalikan fokus ke modal lain yang masih terbuka, atau ke tombol pembuka modal
+      const stillOpen = getTopOpenModal();
+      const back = modalReturnFocus.get(modal);
+      modalReturnFocus.delete(modal);
+      if (stillOpen) {
+        const t = getFocusableIn(stillOpen)[0];
+        if (t) t.focus({ preventScroll: true });
+      } else if (back && back.isConnected && back.getClientRects().length > 0) {
+        back.focus({ preventScroll: true });
+      }
+    };
+
+    if (reducedMotionQuery.matches) {
+      finish();
+    } else {
+      modalCloseTimers.set(modal, setTimeout(finish, MODAL_CLOSE_MS));
+    }
+  }
+
+  /** Jika isi modal dirender ulang dan fokus "jatuh" ke luar modal, pindahkan ke `el` */
+  function keepFocusInModal(modal, el) {
+    if (el && isModalOpen(modal) && !modal.contains(document.activeElement)) {
+      el.focus({ preventScroll: true });
+    }
+  }
+
+  // Tombol Tab berputar hanya di dalam modal yang sedang terbuka
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const modal = getTopOpenModal();
+    if (!modal) return;
+    const items = getFocusableIn(modal);
+    if (items.length === 0) {
+      e.preventDefault();
+      return;
+    }
+    const first = items[0];
+    const last = items[items.length - 1];
+    const active = document.activeElement;
+    if (!modal.contains(active)) {
+      e.preventDefault();
+      (e.shiftKey ? last : first).focus();
+    } else if (e.shiftKey && active === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && active === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  });
 
   // ============================================================
   // PEMILIHAN 4 JENIS UTAMA GIGI MANUSIA (DARI LANDING ARCH / MINI BAR)
@@ -734,11 +842,18 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   function closeVictoryModal() {
-    victoryModal.style.display = 'none';
+    if (!isModalOpen(victoryModal)) return;
+    closeModal(victoryModal);
     if (window.dentalAudio) window.dentalAudio.playClick();
   }
 
   victoryCloseBtn.addEventListener('click', closeVictoryModal);
+  const victoryModalClose = document.getElementById('victory-modal-close');
+  if (victoryModalClose) victoryModalClose.addEventListener('click', closeVictoryModal);
+  // Klik area redup di luar kartu menutup modal (sama seperti modal Mitos/Fakta)
+  victoryModal.addEventListener('click', (e) => {
+    if (e.target === victoryModal) closeVictoryModal();
+  });
 
   // ============================================================
   // FITUR PANDUAN MENYIKAT 2 MENIT (TIMER & KUADRAN)
@@ -1375,6 +1490,7 @@ document.addEventListener('DOMContentLoaded', () => {
           if (window.dentalAudio) window.dentalAudio.playClick();
         });
       }
+      keepFocusInModal(mythModal, restartBtn);
       return;
     }
 
@@ -1430,7 +1546,11 @@ document.addEventListener('DOMContentLoaded', () => {
           <span style="display:inline-block; margin-top:4px;">💡 ${item.explanation}</span>
         `;
       }
-      if (nextBtn) nextBtn.style.display = 'inline-flex';
+      if (nextBtn) {
+        nextBtn.style.display = 'inline-flex';
+        // Tombol pilihan baru saja dinonaktifkan: lanjutkan fokus ke tombol berikutnya
+        nextBtn.focus({ preventScroll: true });
+      }
     };
 
     if (btnMyth) btnMyth.addEventListener('click', () => handleChoice(true));
@@ -1442,6 +1562,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (window.dentalAudio) window.dentalAudio.playClick();
       });
     }
+    keepFocusInModal(mythModal, btnMyth);
   }
 
   function renderMythsList() {
@@ -1485,11 +1606,12 @@ document.addEventListener('DOMContentLoaded', () => {
     renderMythsList();
     startMythQuiz();
     switchMythModalMode('quiz');
-    mythModal.style.display = 'flex';
+    openModal(mythModal, mythTabQuiz);
   }
 
   function closeMythModal() {
-    mythModal.style.display = 'none';
+    if (!isModalOpen(mythModal)) return;
+    closeModal(mythModal);
     if (window.dentalAudio) window.dentalAudio.playClick();
     // Kembali ke tab asal (mode 3D tidak pernah diubah saat modal dibuka)
     setActiveTabButton(activeTab);
@@ -1504,9 +1626,10 @@ document.addEventListener('DOMContentLoaded', () => {
   // di atas), atau panel detail anatomi jika tidak ada modal
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
-    if (victoryModal.style.display === 'flex') {
+    const topModal = getTopOpenModal();
+    if (topModal === victoryModal) {
       closeVictoryModal();
-    } else if (mythModal.style.display === 'flex') {
+    } else if (topModal === mythModal) {
       closeMythModal();
     } else if (drawer.classList.contains('open')) {
       closeAnatomyDrawer(true);
