@@ -790,8 +790,18 @@ class Dental3DScene {
         new THREE.Vector3(0.46, -1.5, 0.04),
         new THREE.Vector3(0.40, -2.4, 0)
       ]);
-      const rMCut = new THREE.Mesh(new THREE.TubeGeometry(mesialCurveCut, 28, 0.44, 16, false), this.matRoot);
-      const rDCut = new THREE.Mesh(new THREE.TubeGeometry(distalCurveCut, 28, 0.42, 16, false), this.matRoot);
+      // Hanya separuh belakang akar (seperti mahkota/akar tunggal potongan): separuh depan tabung
+      // diratakan ke bidang potong z = 0. Tabung utuh menutupi penampang Dentin & saluran Pulpa.
+      const toBackHalf = (geom) => {
+        const pos = geom.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          if (pos.getZ(i) > 0) pos.setZ(i, 0);
+        }
+        geom.computeVertexNormals();
+        return geom;
+      };
+      const rMCut = new THREE.Mesh(toBackHalf(new THREE.TubeGeometry(mesialCurveCut, 28, 0.44, 16, false)), this.matRoot);
+      const rDCut = new THREE.Mesh(toBackHalf(new THREE.TubeGeometry(distalCurveCut, 28, 0.42, 16, false)), this.matRoot);
       rMCut.position.z = -0.01;
       rDCut.position.z = -0.01;
       rMCut.userData = { partId: 'root', name: 'Akar Gigi (Mesial)' };
