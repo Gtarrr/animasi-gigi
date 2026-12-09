@@ -16,6 +16,10 @@ document.addEventListener('DOMContentLoaded', () => {
   let isTimerRunning = false;
   let currentQuadrant = 0; // 0, 1, 2, 3
   let currentCariesStage = 0; // 0, 1, 2, 3
+  let currentTreatmentProc = 'filling'; // 'filling' | 'root_canal' | 'extraction'
+  let currentTreatmentStep = 0; // 0..3
+  let activeHabitsSet = new Set();
+  let selectedSymptomsSet = new Set();
   let quizIndex = 0;
   let quizScore = 0;
   let quizAnsweredCurrent = false;
@@ -36,6 +40,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const hudGuideMode = document.getElementById('hud-guide-mode');
   const hudCariesMode = document.getElementById('hud-caries-mode');
   const hudQuizMode = document.getElementById('hud-quiz-mode');
+  const hudHabitsMode = document.getElementById('hud-habits-mode');
+  const hudSymptomsMode = document.getElementById('hud-symptoms-mode');
+  const hudTreatmentMode = document.getElementById('hud-treatment-mode');
   const cleanProgressFill = document.getElementById('clean-progress-fill');
   const cleanScoreText = document.getElementById('clean-score-text');
   const cleanResetBtn = document.getElementById('clean-reset-btn');
@@ -166,6 +173,15 @@ document.addEventListener('DOMContentLoaded', () => {
       // setToothType() menebar ulang seluruh plak, jadi progres di UI juga harus kembali ke 0%.
       resetCleanProgressUI();
       return;
+    } else if (activeTab === 'habits') {
+      applyHabitsState();
+      return;
+    } else if (activeTab === 'symptoms') {
+      evaluateSymptoms();
+      return;
+    } else if (activeTab === 'treatment') {
+      selectTreatmentStep(currentTreatmentProc, currentTreatmentStep);
+      return;
     }
 
     if (openOverviewDrawer && activeTab === 'explore') {
@@ -212,6 +228,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     partChips.forEach(c => c.classList.remove('active'));
+    // Sorotan bagian dari jenis gigi sebelumnya tidak relevan lagi untuk model yang baru
+    scene3d.clearHighlight();
     resetSpeakButton();
     drawer.classList.add('open');
 
@@ -318,18 +336,19 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function closeAnatomyDrawer() {
+  // playSound = false saat dipanggil dari switchTab(), yang sudah memutar bunyi kliknya sendiri
+  function closeAnatomyDrawer(playSound = true) {
     drawer.classList.remove('open');
     if (window.dentalAudio) {
       window.dentalAudio.stopSpeech();
-      window.dentalAudio.playClick();
+      if (playSound) window.dentalAudio.playClick();
     }
     resetSpeakButton();
     scene3d.clearHighlight();
     partChips.forEach(c => c.classList.remove('active'));
   }
 
-  drawerCloseBtn.addEventListener('click', closeAnatomyDrawer);
+  drawerCloseBtn.addEventListener('click', () => closeAnatomyDrawer(true));
 
   function resetSpeakButton() {
     if (!ttsSpeakBtn) return;
@@ -487,7 +506,10 @@ document.addEventListener('DOMContentLoaded', () => {
     hudGuideMode.style.display = 'none';
     if (hudCariesMode) hudCariesMode.style.display = 'none';
     if (hudQuizMode) hudQuizMode.style.display = 'none';
-    closeAnatomyDrawer();
+    if (hudHabitsMode) hudHabitsMode.style.display = 'none';
+    if (hudSymptomsMode) hudSymptomsMode.style.display = 'none';
+    if (hudTreatmentMode) hudTreatmentMode.style.display = 'none';
+    closeAnatomyDrawer(false);
 
     const syncViewPills = (mode) => {
       pillFull.classList.toggle('active', mode === 'full');
@@ -500,9 +522,10 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     };
 
-    // Tombol Utuh/Penampang tidak relevan di Karies (wajib penampang) & Plak (wajib utuh)
+    // Tombol Utuh/Penampang tidak relevan di Karies, Plak, Kebiasaan, Keluhan, & Perawatan (diatur otomatis)
     if (viewTogglePill) {
-      viewTogglePill.style.display = (tab === 'caries' || tab === 'clean') ? 'none' : '';
+      const hideViewPill = (tab === 'caries' || tab === 'clean' || tab === 'habits' || tab === 'symptoms' || tab === 'treatment');
+      viewTogglePill.style.display = hideViewPill ? 'none' : '';
     }
 
     if (tab === 'arch') {
@@ -534,6 +557,24 @@ document.addEventListener('DOMContentLoaded', () => {
       hudGuideMode.style.display = 'flex';
       setupBrushingGuideStep(currentQuadrant);
       setHint('Simulasi Kerangka Gigi & Lidah 3D • Klik kotak kuadran (KA, KiA, KiB, KB) di panel kiri untuk melihat gerakan sikat tiap kuadran');
+    } else if (tab === 'habits') {
+      scene3d.setAppMode('habits');
+      if (hudViewToggle) hudViewToggle.style.display = 'block';
+      if (hudHabitsMode) hudHabitsMode.style.display = 'flex';
+      applyHabitsState();
+      setHint('Ubah kebiasaan sehari-hari di panel kiri untuk melihat dampaknya pada email, plak, dan gusi di model 3D');
+    } else if (tab === 'symptoms') {
+      scene3d.setAppMode('symptoms');
+      if (hudViewToggle) hudViewToggle.style.display = 'block';
+      if (hudSymptomsMode) hudSymptomsMode.style.display = 'flex';
+      evaluateSymptoms();
+      setHint('Pilih keluhan yang dirasakan untuk melihat gambaran kondisi gigi 3D (hanya bersifat edukasi)');
+    } else if (tab === 'treatment') {
+      scene3d.setAppMode('treatment');
+      if (hudViewToggle) hudViewToggle.style.display = 'block';
+      if (hudTreatmentMode) hudTreatmentMode.style.display = 'flex';
+      selectTreatmentProcedure(currentTreatmentProc);
+      setHint('Pilih prosedur (Tambal Gigi, Saluran Akar, atau Cabut Gigi) lalu ikuti tiap tahapan animasi 3D-nya');
     } else if (tab === 'quiz') {
       scene3d.setAppMode('quiz');
       if (hudViewToggle) hudViewToggle.style.display = 'block';
@@ -566,6 +607,9 @@ document.addEventListener('DOMContentLoaded', () => {
     '#hud-caries-mode',
     '#hud-clean-mode',
     '#hud-guide-mode',
+    '#hud-habits-mode',
+    '#hud-symptoms-mode',
+    '#hud-treatment-mode',
     '#hud-arch-mode'
   ];
 
@@ -689,10 +733,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (window.dentalAudio) window.dentalAudio.playClick();
   });
 
-  victoryCloseBtn.addEventListener('click', () => {
+  function closeVictoryModal() {
     victoryModal.style.display = 'none';
     if (window.dentalAudio) window.dentalAudio.playClick();
-  });
+  }
+
+  victoryCloseBtn.addEventListener('click', closeVictoryModal);
 
   // ============================================================
   // FITUR PANDUAN MENYIKAT 2 MENIT (TIMER & KUADRAN)
@@ -744,11 +790,12 @@ document.addEventListener('DOMContentLoaded', () => {
         timerSecondsRemaining--;
         updateTimerUI();
 
-        // Ganti kuadran setiap 30 detik
+        // Ganti kuadran tepat saat melewati batas 30 detik. Dicek hanya di batas tersebut
+        // agar kuadran yang dipilih manual (klik kotak KA/KiA/KiB/KB) tidak langsung ditimpa.
         const elapsed = 120 - timerSecondsRemaining;
         const newQuadrant = Math.min(3, Math.floor(elapsed / 30));
 
-        if (newQuadrant !== currentQuadrant) {
+        if (elapsed % 30 === 0 && elapsed < 120 && newQuadrant !== currentQuadrant) {
           setupBrushingGuideStep(newQuadrant);
           if (window.dentalAudio) window.dentalAudio.playQuadrantBeep();
         }
@@ -947,19 +994,466 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ============================================================
-  // MODAL MITOS VS FAKTA
+  // FITUR SIMULASI KEBIASAAN KESEHATAN GIGI
   // ============================================================
-  function openMythModal() {
-    const mythContainer = document.getElementById('myths-list-container');
-    if (!mythContainer) return;
-    mythContainer.innerHTML = '';
+  const habitsListContainer = document.getElementById('habits-list-container');
+  const habitsScoreText = document.getElementById('habits-score-text');
+  const habitsScoreFill = document.getElementById('habits-score-fill');
+  const habitsRiskBadge = document.getElementById('habits-risk-badge');
+  const habitsSummaryBox = document.getElementById('habits-summary-box');
+  const habitPresetHealthy = document.getElementById('habit-preset-healthy');
+  const habitPresetRisky = document.getElementById('habit-preset-risky');
+
+  function initHabitsMode() {
+    const cfg = DENTAL_DATA.habitsConfig;
+    if (!cfg || !habitsListContainer) return;
+
+    cfg.habits.forEach(h => {
+      if (h.defaultActive) activeHabitsSet.add(h.id);
+    });
+    renderHabitsChecklist();
+  }
+
+  function renderHabitsChecklist() {
+    const cfg = DENTAL_DATA.habitsConfig;
+    if (!cfg || !habitsListContainer) return;
+    habitsListContainer.innerHTML = '';
+
+    cfg.habits.forEach(h => {
+      const isActive = activeHabitsSet.has(h.id);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `habit-toggle-item ${h.isPositive ? 'positive' : 'negative'} ${isActive ? 'active' : ''}`;
+      btn.setAttribute('aria-pressed', String(isActive));
+      btn.innerHTML = `
+        <span class="item-check-box">${isActive ? '✓' : ''}</span>
+        <span class="item-text-wrap">
+          <span class="item-title">${h.label}</span>
+          <span class="item-sub">${h.desc}</span>
+        </span>
+      `;
+      btn.addEventListener('click', () => {
+        if (activeHabitsSet.has(h.id)) {
+          activeHabitsSet.delete(h.id);
+        } else {
+          activeHabitsSet.add(h.id);
+        }
+        renderHabitsChecklist();
+        applyHabitsState();
+        if (window.dentalAudio) window.dentalAudio.playClick();
+      });
+      habitsListContainer.appendChild(btn);
+    });
+  }
+
+  function applyHabitsState() {
+    const cfg = DENTAL_DATA.habitsConfig;
+    if (!cfg) return;
+
+    let score = 50;
+    let plaque = 0.25;
+    let wear = 0.0;
+    let gumInflam = 0.15;
+
+    cfg.habits.forEach(h => {
+      if (!activeHabitsSet.has(h.id)) return;
+      score += h.scoreDelta || 0;
+      plaque += h.plaqueDelta || 0;
+      wear += h.enamelWearDelta || 0;
+      gumInflam += h.gumInflamDelta || 0;
+    });
+
+    score = Math.max(0, Math.min(100, score));
+    plaque = Math.max(0, Math.min(1, plaque));
+    wear = Math.max(0, Math.min(1, wear));
+    gumInflam = Math.max(0, Math.min(1, gumInflam));
+
+    if (habitsScoreText) habitsScoreText.textContent = `${score} / 100`;
+    if (habitsScoreFill) habitsScoreFill.style.width = `${score}%`;
+
+    if (habitsRiskBadge) {
+      if (score >= 80) {
+        habitsRiskBadge.textContent = 'Risiko Rendah (Sehat)';
+        habitsRiskBadge.setAttribute('data-severity', '0');
+      } else if (score >= 50) {
+        habitsRiskBadge.textContent = 'Risiko Sedang';
+        habitsRiskBadge.setAttribute('data-severity', '1');
+      } else {
+        habitsRiskBadge.textContent = 'Risiko Tinggi';
+        habitsRiskBadge.setAttribute('data-severity', '3');
+      }
+    }
+
+    if (habitsSummaryBox) {
+      if (score >= 80) {
+        habitsSummaryBox.textContent = '✨ Pola kebiasaan sangat baik! Email tetap kuat terlindungi fluoride, plak minimal, dan gusi sehat merah muda.';
+      } else if (score >= 50) {
+        habitsSummaryBox.textContent = '⚠️ Kondisi cukup rentan: penumpukan plak mulai terjadi. Kurangi konsumsi manis/asam dan lengkapi dengan flossing malam hari.';
+      } else {
+        habitsSummaryBox.textContent = '🚨 Risiko tinggi karies & radang gusi! Lapisan plak menebal, email kusam/terkikis, dan gusi meradang kemerahan.';
+      }
+    }
+
+    scene3d.setHabitsVisual({ score, plaqueLevel: plaque, enamelWear: wear, gumInflam });
+  }
+
+  if (habitPresetHealthy) {
+    habitPresetHealthy.addEventListener('click', () => {
+      activeHabitsSet = new Set(['brush_2x', 'flossing', 'dental_checkup']);
+      renderHabitsChecklist();
+      applyHabitsState();
+      if (window.dentalAudio) window.dentalAudio.playSparkle();
+    });
+  }
+
+  if (habitPresetRisky) {
+    habitPresetRisky.addEventListener('click', () => {
+      activeHabitsSet = new Set(['sweet_soda', 'hard_brush', 'smoking_ice']);
+      renderHabitsChecklist();
+      applyHabitsState();
+      if (window.dentalAudio) window.dentalAudio.playError();
+    });
+  }
+
+  initHabitsMode();
+
+  // ============================================================
+  // FITUR CEK KELUHAN EDUKATIF
+  // ============================================================
+  const symptomsChecklistContainer = document.getElementById('symptoms-checklist-container');
+  const symptomsResetBtn = document.getElementById('symptoms-reset-btn');
+  const symptomResultBadge = document.getElementById('symptom-result-badge');
+  const symptomResultTitle = document.getElementById('symptom-result-title');
+  const symptomResultSummary = document.getElementById('symptom-result-summary');
+  const symptomResultAction = document.getElementById('symptom-result-action');
+  const symptomGotoTreatmentBtn = document.getElementById('symptom-goto-treatment-btn');
+  let lastSuggestedTreatment = null;
+
+  function renderSymptomsChecklist() {
+    const data = DENTAL_DATA.symptomChecker;
+    if (!data || !symptomsChecklistContainer) return;
+    symptomsChecklistContainer.innerHTML = '';
+
+    data.symptoms.forEach(s => {
+      const isChecked = selectedSymptomsSet.has(s.id);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `symptom-check-item ${isChecked ? 'active' : ''}`;
+      btn.setAttribute('aria-pressed', String(isChecked));
+      btn.innerHTML = `
+        <span class="item-check-box">${isChecked ? '✓' : ''}</span>
+        <span class="item-text-wrap">
+          <span class="item-title">${s.label}</span>
+          <span class="item-sub">${s.category}</span>
+        </span>
+      `;
+      btn.addEventListener('click', () => {
+        if (selectedSymptomsSet.has(s.id)) {
+          selectedSymptomsSet.delete(s.id);
+        } else {
+          selectedSymptomsSet.add(s.id);
+        }
+        renderSymptomsChecklist();
+        evaluateSymptoms();
+        if (window.dentalAudio) window.dentalAudio.playClick();
+      });
+      symptomsChecklistContainer.appendChild(btn);
+    });
+  }
+
+  function evaluateSymptoms() {
+    const conds = DENTAL_DATA.symptomChecker && DENTAL_DATA.symptomChecker.conditions;
+    if (!conds) return;
+
+    let key = 'healthy';
+    if (selectedSymptomsSet.has('severe_loose')) {
+      key = 'extraction_indicated';
+    } else if (selectedSymptomsSet.has('throbbing_night') || selectedSymptomsSet.has('swelling_pus')) {
+      key = 'pulpitis_abscess';
+    } else if (selectedSymptomsSet.has('sensitive_cold') || selectedSymptomsSet.has('pain_chew')) {
+      key = 'dentin_caries';
+    } else if (selectedSymptomsSet.has('gum_bleed')) {
+      key = 'gingivitis';
+    } else if (selectedSymptomsSet.has('spot_dark')) {
+      key = 'enamel_caries';
+    }
+
+    const profile = conds[key];
+    if (!profile) return;
+
+    if (symptomResultBadge) {
+      symptomResultBadge.textContent = profile.badge;
+      symptomResultBadge.setAttribute('data-severity', String(profile.severity));
+    }
+    if (symptomResultTitle) symptomResultTitle.textContent = profile.title;
+    if (symptomResultSummary) symptomResultSummary.textContent = profile.summary;
+    if (symptomResultAction) symptomResultAction.innerHTML = `🛡️ <strong>Saran Medis:</strong> ${profile.recommendation}`;
+
+    lastSuggestedTreatment = profile.suggestedTreatment;
+    if (symptomGotoTreatmentBtn) {
+      if (lastSuggestedTreatment && DENTAL_DATA.treatmentJourneys[lastSuggestedTreatment]) {
+        const procName = DENTAL_DATA.treatmentJourneys[lastSuggestedTreatment].name;
+        symptomGotoTreatmentBtn.style.display = 'inline-flex';
+        symptomGotoTreatmentBtn.textContent = `Lihat Perjalanan: ${procName} ➡️`;
+      } else {
+        symptomGotoTreatmentBtn.style.display = 'none';
+      }
+    }
+
+    if (activeTab === 'symptoms') {
+      scene3d.setSymptomVisual(profile);
+    }
+  }
+
+  if (symptomsResetBtn) {
+    symptomsResetBtn.addEventListener('click', () => {
+      selectedSymptomsSet.clear();
+      renderSymptomsChecklist();
+      evaluateSymptoms();
+      if (window.dentalAudio) window.dentalAudio.playClick();
+    });
+  }
+
+  if (symptomGotoTreatmentBtn) {
+    symptomGotoTreatmentBtn.addEventListener('click', () => {
+      if (lastSuggestedTreatment) {
+        currentTreatmentProc = lastSuggestedTreatment;
+        currentTreatmentStep = 0;
+      }
+      switchTab('treatment');
+    });
+  }
+
+  renderSymptomsChecklist();
+
+  // ============================================================
+  // FITUR PERJALANAN PERAWATAN 3D (TAMBAL, SALURAN AKAR, CABUT)
+  // ============================================================
+  const treatmentProcBtns = document.querySelectorAll('.proc-btn');
+  const treatmentStepPills = document.querySelectorAll('#treatment-step-pills .caries-step-btn');
+  const treatmentBadge = document.getElementById('treatment-badge');
+  const treatmentIndication = document.getElementById('treatment-indication');
+  const treatmentStepTitle = document.getElementById('treatment-step-title');
+  const treatmentStepDesc = document.getElementById('treatment-step-desc');
+  const treatmentStepNote = document.getElementById('treatment-step-note');
+  const treatmentPrevBtn = document.getElementById('treatment-prev-btn');
+  const treatmentNextBtn = document.getElementById('treatment-next-btn');
+
+  function selectTreatmentProcedure(procId) {
+    if (!DENTAL_DATA.treatmentJourneys[procId]) procId = 'filling';
+    currentTreatmentProc = procId;
+    currentTreatmentStep = 0;
+
+    treatmentProcBtns.forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-proc') === procId);
+    });
+
+    selectTreatmentStep(procId, 0);
+  }
+
+  function selectTreatmentStep(procId, stepIdx) {
+    const proc = DENTAL_DATA.treatmentJourneys[procId];
+    if (!proc) return;
+    const step = proc.steps[stepIdx] || proc.steps[0];
+    currentTreatmentStep = stepIdx;
+
+    treatmentStepPills.forEach(btn => {
+      btn.classList.toggle('active', Number(btn.getAttribute('data-step')) === stepIdx);
+    });
+
+    if (treatmentBadge) {
+      treatmentBadge.textContent = proc.badge;
+      treatmentBadge.setAttribute('data-severity', procId === 'extraction' ? '3' : (procId === 'root_canal' ? '2' : '1'));
+    }
+    if (treatmentIndication) {
+      treatmentIndication.innerHTML = `<strong>${proc.name}:</strong> ${proc.indication}`;
+    }
+    if (treatmentStepTitle) treatmentStepTitle.textContent = step.title;
+    if (treatmentStepDesc) treatmentStepDesc.textContent = step.desc;
+    if (treatmentStepNote) treatmentStepNote.innerHTML = `🔎 <strong>Catatan Visual:</strong> ${step.note}`;
+
+    if (treatmentPrevBtn) treatmentPrevBtn.disabled = (stepIdx === 0);
+    if (treatmentNextBtn) {
+      treatmentNextBtn.textContent = (stepIdx < proc.steps.length - 1) ? 'Tahap Berikutnya ➡️' : 'Ulangi dari Tahap 1 🔄';
+    }
+
+    scene3d.setTreatmentStep(procId, stepIdx);
+  }
+
+  treatmentProcBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      selectTreatmentProcedure(btn.getAttribute('data-proc'));
+      if (window.dentalAudio) {
+        window.dentalAudio.playClick();
+        window.dentalAudio.playWhoosh();
+      }
+    });
+  });
+
+  treatmentStepPills.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.getAttribute('data-step'));
+      selectTreatmentStep(currentTreatmentProc, idx);
+      if (window.dentalAudio) window.dentalAudio.playClick();
+    });
+  });
+
+  if (treatmentPrevBtn) {
+    treatmentPrevBtn.addEventListener('click', () => {
+      if (currentTreatmentStep > 0) {
+        selectTreatmentStep(currentTreatmentProc, currentTreatmentStep - 1);
+        if (window.dentalAudio) window.dentalAudio.playClick();
+      }
+    });
+  }
+
+  if (treatmentNextBtn) {
+    treatmentNextBtn.addEventListener('click', () => {
+      const proc = DENTAL_DATA.treatmentJourneys[currentTreatmentProc];
+      const total = proc ? proc.steps.length : 4;
+      const nextIdx = (currentTreatmentStep + 1) % total;
+      selectTreatmentStep(currentTreatmentProc, nextIdx);
+      if (window.dentalAudio) {
+        if (nextIdx === total - 1) {
+          window.dentalAudio.playSparkle();
+        } else {
+          window.dentalAudio.playClick();
+        }
+      }
+    });
+  }
+
+  // ============================================================
+  // MODAL KUIS MITOS VS FAKTA & DAFTAR EDUKASI
+  // ============================================================
+  const mythTabQuiz = document.getElementById('myth-tab-quiz');
+  const mythTabList = document.getElementById('myth-tab-list');
+  const mythQuizContainer = document.getElementById('myth-quiz-container');
+  const mythsListContainer = document.getElementById('myths-list-container');
+
+  let mythQuizSet = [];
+  let mythQuizIdx = 0;
+  let mythQuizScore = 0;
+  let mythQuizAnswered = false;
+
+  function switchMythModalMode(mode) {
+    const isQuiz = (mode === 'quiz');
+    if (mythTabQuiz) mythTabQuiz.classList.toggle('active', isQuiz);
+    if (mythTabList) mythTabList.classList.toggle('active', !isQuiz);
+    if (mythQuizContainer) mythQuizContainer.style.display = isQuiz ? 'flex' : 'none';
+    if (mythsListContainer) mythsListContainer.style.display = isQuiz ? 'none' : 'flex';
+  }
+
+  function startMythQuiz() {
+    mythQuizSet = shuffleArray(DENTAL_DATA.mythsAndFacts);
+    mythQuizIdx = 0;
+    mythQuizScore = 0;
+    mythQuizAnswered = false;
+    renderMythQuizQuestion();
+  }
+
+  function renderMythQuizQuestion() {
+    if (!mythQuizContainer) return;
+    if (mythQuizIdx >= mythQuizSet.length) {
+      if (window.dentalAudio) window.dentalAudio.playVictory();
+      mythQuizContainer.innerHTML = `
+        <div class="myth-quiz-card" style="text-align: center; align-items: center;">
+          <div style="font-size: 2.6rem;">🏆💡</div>
+          <h3 style="font-size: 1.25rem; color: #0f172a;">Kuis Mitos atau Fakta Selesai!</h3>
+          <p style="font-size: 0.95rem; color: #475569;">
+            Skor Akhir Anda: <strong>${mythQuizScore} / ${mythQuizSet.length}</strong> jawaban benar.
+          </p>
+          <button type="button" class="action-btn btn-primary" id="myth-quiz-restart-btn" style="max-width: 220px;">
+            🔄 Ulangi Kuis
+          </button>
+        </div>
+      `;
+      const restartBtn = document.getElementById('myth-quiz-restart-btn');
+      if (restartBtn) {
+        restartBtn.addEventListener('click', () => {
+          startMythQuiz();
+          if (window.dentalAudio) window.dentalAudio.playClick();
+        });
+      }
+      return;
+    }
+
+    const item = mythQuizSet[mythQuizIdx];
+    mythQuizAnswered = false;
+    mythQuizContainer.innerHTML = `
+      <div class="myth-quiz-card">
+        <div class="myth-quiz-top">
+          <span>Pernyataan ${mythQuizIdx + 1} / ${mythQuizSet.length}</span>
+          <span>Skor: ${mythQuizScore}</span>
+        </div>
+        <div class="myth-quiz-statement">"${item.myth}"</div>
+        <div class="myth-quiz-actions">
+          <button type="button" class="myth-choice-btn" id="btn-choose-myth">❌ Ini Mitos</button>
+          <button type="button" class="myth-choice-btn" id="btn-choose-fact">✅ Ini Fakta</button>
+        </div>
+        <div class="myth-quiz-feedback" id="myth-quiz-feedback"></div>
+        <button type="button" class="action-btn btn-primary" id="myth-quiz-next-btn" style="display: none; align-self: flex-end; max-width: 220px;">
+          ${mythQuizIdx < mythQuizSet.length - 1 ? 'Pernyataan Berikutnya ➡️' : 'Lihat Skor Akhir 🏆'}
+        </button>
+      </div>
+    `;
+
+    const btnMyth = document.getElementById('btn-choose-myth');
+    const btnFact = document.getElementById('btn-choose-fact');
+    const feedbackEl = document.getElementById('myth-quiz-feedback');
+    const nextBtn = document.getElementById('myth-quiz-next-btn');
+
+    const handleChoice = (guessedIsMyth) => {
+      if (mythQuizAnswered) return;
+      mythQuizAnswered = true;
+      const isCorrect = (guessedIsMyth === item.isMyth);
+      if (isCorrect) {
+        mythQuizScore++;
+        if (window.dentalAudio) window.dentalAudio.playSparkle();
+      } else {
+        if (window.dentalAudio) window.dentalAudio.playError();
+      }
+
+      btnMyth.disabled = true;
+      btnFact.disabled = true;
+      if (guessedIsMyth) {
+        btnMyth.classList.add(isCorrect ? 'selected-correct' : 'selected-wrong');
+      } else {
+        btnFact.classList.add(isCorrect ? 'selected-correct' : 'selected-wrong');
+      }
+
+      if (feedbackEl) {
+        feedbackEl.className = `myth-quiz-feedback ${isCorrect ? 'correct' : 'wrong'}`;
+        feedbackEl.innerHTML = `
+          <strong>${isCorrect ? '✅ Jawaban Tepat!' : '❌ Kurang Tepat!'}</strong><br>
+          ${item.fact}<br>
+          <span style="display:inline-block; margin-top:4px;">💡 ${item.explanation}</span>
+        `;
+      }
+      if (nextBtn) nextBtn.style.display = 'inline-flex';
+    };
+
+    if (btnMyth) btnMyth.addEventListener('click', () => handleChoice(true));
+    if (btnFact) btnFact.addEventListener('click', () => handleChoice(false));
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        mythQuizIdx++;
+        renderMythQuizQuestion();
+        if (window.dentalAudio) window.dentalAudio.playClick();
+      });
+    }
+  }
+
+  function renderMythsList() {
+    if (!mythsListContainer) return;
+    mythsListContainer.innerHTML = '';
 
     DENTAL_DATA.mythsAndFacts.forEach(item => {
       const card = document.createElement('div');
       card.className = 'myth-card';
       card.innerHTML = `
         <div class="myth-header">
-          <span class="myth-tag">Mitos</span>
+          <span class="myth-tag ${item.isMyth ? '' : 'is-fact'}">${item.isMyth ? 'Mitos' : 'Fakta'}</span>
           <div class="myth-question">"${item.myth}"</div>
         </div>
         <div class="fact-response">
@@ -969,9 +1463,28 @@ document.addEventListener('DOMContentLoaded', () => {
           💡 ${item.explanation}
         </div>
       `;
-      mythContainer.appendChild(card);
+      mythsListContainer.appendChild(card);
     });
+  }
 
+  if (mythTabQuiz) {
+    mythTabQuiz.addEventListener('click', () => {
+      switchMythModalMode('quiz');
+      if (window.dentalAudio) window.dentalAudio.playClick();
+    });
+  }
+
+  if (mythTabList) {
+    mythTabList.addEventListener('click', () => {
+      switchMythModalMode('list');
+      if (window.dentalAudio) window.dentalAudio.playClick();
+    });
+  }
+
+  function openMythModal() {
+    renderMythsList();
+    startMythQuiz();
+    switchMythModalMode('quiz');
     mythModal.style.display = 'flex';
   }
 
@@ -986,6 +1499,31 @@ document.addEventListener('DOMContentLoaded', () => {
   mythModal.addEventListener('click', (e) => {
     if (e.target === mythModal) closeMythModal();
   });
+
+  // Tombol Esc menutup modal yang sedang terbuka (modal kemenangan didahulukan karena tampil
+  // di atas), atau panel detail anatomi jika tidak ada modal
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (victoryModal.style.display === 'flex') {
+      closeVictoryModal();
+    } else if (mythModal.style.display === 'flex') {
+      closeMythModal();
+    } else if (drawer.classList.contains('open')) {
+      closeAnatomyDrawer(true);
+    }
+  });
+
+  // Logo navbar: muat ulang halaman, bisa juga dengan keyboard (Enter / Spasi)
+  const brandEl = document.querySelector('.navbar .brand');
+  if (brandEl) {
+    brandEl.addEventListener('click', () => location.reload());
+    brandEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        location.reload();
+      }
+    });
+  }
 
   // ============================================================
   // TOGGLE AUDIO & SUARA (Navbar)

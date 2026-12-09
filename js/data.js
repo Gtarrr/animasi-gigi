@@ -8,7 +8,7 @@ const DENTAL_DATA = {
   toothTypes: {
     incisor: {
       id: "incisor",
-      name: "Gigi Seri (Incisor)",
+      name: "Gigi Seri (Insisivus)",
       latinName: "Dentes Incisivi",
       count: "8 Gigi (4 Atas, 4 Bawah)",
       rootsCount: "1 Akar Tunggal",
@@ -25,7 +25,7 @@ const DENTAL_DATA = {
     },
     canine: {
       id: "canine",
-      name: "Gigi Taring (Canine)",
+      name: "Gigi Taring (kaninus)",
       latinName: "Dentes Canini",
       count: "4 Gigi (2 Atas, 2 Bawah)",
       rootsCount: "1 Akar Terpanjang & Terkuat",
@@ -63,10 +63,10 @@ const DENTAL_DATA = {
       latinName: "Dentes Molares",
       count: "12 Gigi (6 Atas, 6 Bawah)",
       rootsCount: "2 - 3 Cabang Akar Kokoh",
-      functionTitle: "Menggiling & Mengunyah Halus",
+      functionTitle: "Menghancurkan & Mengunyah Halus",
       badge: "Belakang • Penggiling Utama",
       color: "#10b981",
-      summary: "Gigi terbesar dan terkuat di bagian paling belakang mulut dengan permukaan kunyah lebar berlekuk (4–5 cusp) untuk menggiling makanan hingga halus sebelum ditelan.",
+      summary: "Gigi terbesar dan terkuat di bagian paling belakang mulut dengan permukaan kunyah lebar berlekuk (4–5 cusp) untuk menghancurkan makanan hingga halus sebelum ditelan.",
       characteristics: [
         "Memiliki mahkota lebar berbentuk kuboid dengan 4 hingga 5 tonjolan cusp serta celah fissure yang dalam.",
         "Ditopang oleh 2 cabang akar besar (Mesial & Distal pada rahang bawah) atau 3 cabang akar (pada rahang atas) untuk menahan beban kunyah hingga puluhan kilogram.",
@@ -145,7 +145,7 @@ const DENTAL_DATA = {
       details: [
         "Pulpa adalah 'jantung' dari gigi; memberikan nutrisi dan kelembapan agar struktur gigi tetap kuat dan lentur.",
         "Saraf di dalam pulpa mengirimkan sinyal rasa sakit ke otak sebagai tanda alarm bahaya ketika ada infeksi atau trauma benturan.",
-        "Saluran pulpa memanjang dari mahkota hingga ujung akar gigi (foramen apikal) tempat saraf terhubung dengan sistem saraf pusat."
+        "Saluran pulpa memanjang dari mahkota hingga ujung akar gigi (foramen apical) tempat saraf terhubung dengan sistem saraf pusat."
       ],
       issues: [
         {
@@ -173,7 +173,7 @@ const DENTAL_DATA = {
       details: [
         "Akar mencakup sekitar dua pertiga dari total panjang gigi, memberikan fondasi kuat saat mengunyah.",
         "Permukaan akar dilapisi sementum, jaringan khusus mirip tulang yang mengikat serat-serat ligamen periodontal ke tulang rahang.",
-        "Di ujung akar terdapat lubang kecil (foramen apikal) tempat masuknya pembuluh darah dan saraf nutrisi."
+        "Di ujung akar terdapat lubang kecil (foramen apical) tempat masuknya pembuluh darah dan saraf nutrisi."
       ],
       issues: [
         {
@@ -199,9 +199,9 @@ const DENTAL_DATA = {
       color: "#e57373",
       summary: "Jaringan mukosa merah muda kenyal yang membungkus tulang rahang dan mencengkeram leher setiap gigi dengan erat.",
       details: [
-        "Gusi sehat memiliki ciri berwarna merah muda pucat (coral pink), kenyal, tidak bengkak, dan tidak mudah berdarah saat disikat.",
+        "Gusi sehat memiliki ciri berwarna merah muda (coral pink), kenyal, tidak bengkak, dan tidak mudah berdarah saat disikat.",
         "Berfungsi sebagai segel biologis yang mencegah bakteri dan sisa makanan masuk ke dalam jaringan periodontal dan tulang pendukung gigi.",
-        "Gusi memiliki celah kecil (sulcus) sedalam 1-3 mm yang perlu dibersihkan secara rutin dengan flossing."
+        "Gusi memiliki celah kecil (sulcus) sedalam 1-3 mm yang perlu dibersihkan secara rutin dengan dental flossing."
       ],
       issues: [
         {
@@ -210,7 +210,7 @@ const DENTAL_DATA = {
         },
         {
           name: "Periodontitis",
-          desc: "Infeksi gusi parah yang merusak serat ligamen dan meluruhkan tulang rahang, menyebabkan gigi goyang dan copot sendiri."
+          desc: "Infeksi gusi parah yang merusak serat ligamen, menyebabkan gigi goyang dan copot sendiri."
         }
       ],
       careTips: [
@@ -231,7 +231,7 @@ const DENTAL_DATA = {
         "Tulang alveolar merespons tekanan kunyah normal dengan terus memperbarui sel-sel tulangnya.",
         "Jika gigi dicabut dan dibiarkan kosong, tulang alveolar di area tersebut akan mengalami resorpsi (menyusut/kempes) seiring waktu.",
         "Penyakit gusi parah (periodontitis) adalah penyebab utama hilangnya tulang alveolar ini pada orang dewasa.",
-        "Di dalam tulang rahang bawah terdapat kanalis mandibulae, yaitu saluran tempat saraf dan pembuluh darah utama rahang bawah (garis kuning di bawah akar pada model penampang 3D)."
+        "Di dalam tulang rahang bawah terdapat kanalis mandibula, yaitu saluran tempat saraf dan pembuluh darah utama rahang bawah (garis kuning di bawah akar pada model penampang 3D)."
       ],
       issues: [
         {
@@ -275,7 +275,7 @@ const DENTAL_DATA = {
       title: "Kuadran Kanan Bawah & Lidah",
       timeSec: 30,
       angle: "Gerakan Sapuan",
-      instruction: "Bersihkan sisi kanan bawah dengan saksama. Akhiri dengan menyikat lembut permukaan lidah dari belakang ke depan untuk membuang jutaan bakteri penyebab bau mulut."
+      instruction: "Bersihkan sisi kanan bawah dengan saksama. Akhiri dengan menyikat lembut permukaan lidah dari belakang ke depan untuk membuang bakteri penyebab bau mulut."
     }
   ],
 
@@ -322,8 +322,303 @@ const DENTAL_DATA = {
       isMyth: true,
       fact: "FAKTA: Gusi berdarah justru pertanda adanya radang gusi (gingivitis) akibat plak kuman yang tertinggal di area perbatasan gusi.",
       explanation: "Tetap sikat area tersebut dengan lembut dan teratur. Dalam beberapa hari setelah plak bersih, gusi akan sembuh dan tidak berdarah lagi. Jika berlanjut, periksakan ke dokter gigi."
+    },
+    {
+      id: 7,
+      myth: "Menyikat gigi sebelum tidur malam jauh lebih krusial dibanding hanya menyikat di pagi hari.",
+      isMyth: false,
+      fact: "FAKTA: Benar! Saat tidur, produksi air liur (saliva) yang berfungsi menetralkan asam menurun drastis sehingga bakteri lebih cepat merusak email bila sisa makanan dibiarkan semalaman.",
+      explanation: "Biasakan selalu menyikat gigi 2 kali sehari: pagi setelah sarapan dan malam tepat sebelum tidur."
+    },
+    {
+      id: 8,
+      myth: "Pasta gigi berfluoride membantu mencegah karies dengan memperkuat dan meremineralisasi lapisan email.",
+      isMyth: false,
+      fact: "FAKTA: Benar! Ion fluoride berikatan dengan mineral email membentuk fluorapatit yang jauh lebih tahan terhadap serangan asam bakteri.",
+      explanation: "Gunakan pasta gigi berfluoride secukupnya (seukuran biji jagung untuk dewasa) setiap kali menyikat gigi."
+    },
+    {
+      id: 9,
+      myth: "Gigi yang terinfeksi hingga pulpa dan berujung abses masih bisa diselamatkan tanpa harus langsung dicabut.",
+      isMyth: false,
+      fact: "FAKTA: Benar! Selama struktur akar dan tulang penyangga masih memadai, Perawatan Saluran Akar (Root Canal Treatment) dapat membersihkan infeksi dan mempertahankan gigi asli.",
+      explanation: "Cabut gigi umumnya menjadi pilihan terakhir apabila mahkota/akar sudah hancur parah dan tidak dapat direstorasi lagi."
+    },
+    {
+      id: 10,
+      myth: "Berkumur dengan air putih setelah mengonsumsi makanan atau minuman manis/asam membantu menurunkan risiko pengikisan email.",
+      isMyth: false,
+      fact: "FAKTA: Benar! Air putih membantu membilas sisa gula dan menetralkan pH rongga mulut sementara waktu.",
+      explanation: "Setelah makan atau minum asam, berkumurlah dengan air putih dan tunggu sekitar 30 menit sebelum menyikat gigi agar email tidak terabrasi."
     }
   ],
+
+  // Simulasi Kebiasaan yang Memengaruhi Kesehatan Gigi
+  habitsConfig: {
+    habits: [
+      {
+        id: "brush_2x",
+        label: "Sikat Gigi 2x Sehari (Pagi & Malam)",
+        desc: "Menyikat dengan pasta gigi berfluoride saat pagi setelah sarapan dan sebelum tidur membersihkan plak sebelum asam merusak email.",
+        defaultActive: true,
+        scoreDelta: 25,
+        plaqueDelta: -0.35,
+        gumInflamDelta: -0.25,
+        isPositive: true
+      },
+      {
+        id: "flossing",
+        label: "Rutin Flossing Sela Gigi",
+        desc: "Membersihkan sisa makanan dan biofilm bakteri di sela gigi yang tidak terjangkau bulu sikat.",
+        defaultActive: false,
+        scoreDelta: 15,
+        plaqueDelta: -0.2,
+        gumInflamDelta: -0.3,
+        isPositive: true
+      },
+      {
+        id: "dental_checkup",
+        label: "Kontrol & Scaling Tiap 6 Bulan",
+        desc: "Mendeteksi karies dini dan membersihkan karang gigi sebelum memicu radang gusi.",
+        defaultActive: false,
+        scoreDelta: 15,
+        plaqueDelta: -0.15,
+        gumInflamDelta: -0.2,
+        isPositive: true
+      },
+      {
+        id: "sweet_soda",
+        label: "Sering Konsumsi Manis & Soda",
+        desc: "Gula dan asam memicu demineralisasi email cepat oleh bakteri Streptococcus mutans.",
+        defaultActive: true,
+        scoreDelta: -25,
+        plaqueDelta: 0.45,
+        enamelWearDelta: 0.35,
+        isPositive: false
+      },
+      {
+        id: "hard_brush",
+        label: "Menyikat Terlalu Keras / Bulu Kasar",
+        desc: "Tekanan berlebih mengikis email leher gigi (abrasi) dan membuat gusi turun (resesi).",
+        defaultActive: false,
+        scoreDelta: -15,
+        enamelWearDelta: 0.45,
+        gumInflamDelta: 0.25,
+        isPositive: false
+      },
+      {
+        id: "smoking_ice",
+        label: "Merokok / Mengunyah Es Batu",
+        desc: "Nikotin mengganggu aliran darah gusi dan mempercepat pengeroposan tulang; es batu berisiko meretakkan email.",
+        defaultActive: false,
+        scoreDelta: -20,
+        enamelWearDelta: 0.25,
+        gumInflamDelta: 0.4,
+        isPositive: false
+      }
+    ]
+  },
+
+  // Cek Keluhan Edukatif (Bukan Pengganti Pemeriksaan Dokter Gigi)
+  symptomChecker: {
+    disclaimer: "Fitur Cek Keluhan ini hanya bersifat edukasi dan tidak menggantikan pemeriksaan langsung oleh dokter gigi.",
+    symptoms: [
+      {
+        id: "spot_dark",
+        label: "Ada bercak putih kapur atau noda cokelat/hitam di permukaan gigi (tanpa nyeri)",
+        category: "Permukaan Gigi"
+      },
+      {
+        id: "sensitive_cold",
+        label: "Ngilu tajam singkat saat minum dingin, panas, atau makan manis",
+        category: "Sensitivitas"
+      },
+      {
+        id: "pain_chew",
+        label: "Terasa ngilu atau nyut-nyutan saat menggigit atau mengunyah makanan",
+        category: "Fungsi Kunyah"
+      },
+      {
+        id: "throbbing_night",
+        label: "Nyeri berdenyut hebat secara spontan (terutama memburuk di malam hari)",
+        category: "Nyeri Saraf"
+      },
+      {
+        id: "gum_bleed",
+        label: "Gusi berwarna merah tua, bengkak, atau mudah berdarah saat sikat gigi",
+        category: "Gusi"
+      },
+      {
+        id: "swelling_pus",
+        label: "Ada benjolan bernanah di gusi sekitar ujung akar / pipi ikut bengkak",
+        category: "Infeksi Lanjut"
+      },
+      {
+        id: "severe_loose",
+        label: "Mahkota gigi hancur luas tinggal sisa akar atau gigi terasa sangat goyang",
+        category: "Kerusakan Berat"
+      }
+    ],
+    conditions: {
+      healthy: {
+        badge: "Kondisi Baik",
+        severity: 0,
+        title: "Belum Terdeteksi Keluhan Spesifik",
+        summary: "Pilih satu atau beberapa keluhan yang Anda rasakan di atas untuk melihat gambaran kondisi gigi secara edukatif.",
+        recommendation: "Pertahankan menyikat gigi 2x sehari dengan pasta berfluoride, flossing, serta kontrol rutin setiap 6 bulan.",
+        cariesStage: 0,
+        gumInflamed: false,
+        severeDecay: false,
+        suggestedTreatment: null
+      },
+      enamel_caries: {
+        badge: "Indikasi Awal • Stadium 1",
+        severity: 1,
+        title: "Kemungkinan Karies Email / Demineralisasi Dini",
+        summary: "Bercak putih kapur atau cokelat tanpa rasa sakit menandakan asam plak mulai melarutkan mineral email gigi bagian luar.",
+        recommendation: "Perlu pemeriksaan dokter gigi untuk aplikasi Fluoride topikal atau penambalan mikro sebelum lubang menembus dentin.",
+        cariesStage: 1,
+        gumInflamed: false,
+        severeDecay: false,
+        suggestedTreatment: "filling"
+      },
+      dentin_caries: {
+        badge: "Perlu Perawatan • Stadium 2",
+        severity: 2,
+        title: "Kemungkinan Karies Dentin (Lubang Sedang)",
+        summary: "Ngilu tajam terhadap dingin/manis atau saat mengunyah menunjukkan lubang telah menembus email dan membuka tubulus dentin yang sensitif.",
+        recommendation: "Segera jadwalkan Tambal Gigi di dokter gigi untuk menutup kavitas sebelum bakteri mencapai ruang saraf pulpa.",
+        cariesStage: 2,
+        gumInflamed: false,
+        severeDecay: false,
+        suggestedTreatment: "filling"
+      },
+      pulpitis_abscess: {
+        badge: "Prioritas Tinggi • Stadium 3",
+        severity: 3,
+        title: "Kemungkinan Pulpitis Akut / Abses Periapikal",
+        summary: "Nyeri berdenyut spontan (terutama malam hari) atau pembengkakan bernanah menandakan infeksi telah mencapai jaringan saraf pulpa dan ujung akar.",
+        recommendation: "Segera periksa ke dokter gigi. Jika struktur gigi masih bisa dipertahankan, diperlukan Perawatan Saluran Akar (Root Canal Treatment).",
+        cariesStage: 3,
+        gumInflamed: true,
+        severeDecay: false,
+        suggestedTreatment: "root_canal"
+      },
+      gingivitis: {
+        badge: "Masalah Gusi • Gingivitis",
+        severity: 2,
+        title: "Kemungkinan Radang Gusi (Gingivitis)",
+        summary: "Gusi merah, bengkak, dan mudah berdarah dipicu oleh penumpukan plak serta karang gigi di perbatasan leher gusi.",
+        recommendation: "Lakukan pembersihan karang gigi (scaling) di dokter gigi, sikat lembut sudut 45°, dan rutin lakukan flossing.",
+        cariesStage: 0,
+        gumInflamed: true,
+        severeDecay: false,
+        suggestedTreatment: null
+      },
+      extraction_indicated: {
+        badge: "Kerusakan Berat • Evaluasi Ekstraksi",
+        severity: 3,
+        title: "Kemungkinan Kerusakan Mahkota Parah / Sisa Akar",
+        summary: "Mahkota gigi yang sudah hancur luas tinggal sisa akar atau kegoyangan berat umumnya disertai kerusakan penyangga yang tidak memungkinkan penambalan biasa.",
+        recommendation: "Konsultasikan ke dokter gigi untuk evaluasi rontgen; bila tidak dapat dipertahankan dengan saluran akar, perlu tindakan Cabut Gigi (Ekstraksi) dan rencana gigi tiruan.",
+        cariesStage: 3,
+        gumInflamed: true,
+        severeDecay: true,
+        suggestedTreatment: "extraction"
+      }
+    }
+  },
+
+  // Perjalanan Perawatan Gigi 3D (Tambal Gigi, Perawatan Saluran Akar, Cabut Gigi)
+  treatmentJourneys: {
+    filling: {
+      id: "filling",
+      name: "Tambal Gigi",
+      subtitle: "Restorasi Resin Komposit (Karies Email & Dentin)",
+      badge: "Prosedur Konservatif • 1 Kunjungan",
+      indication: "Digunakan untuk karies stadium 1 (email) hingga stadium 2 (dentin) sebelum infeksi mencapai saraf pulpa.",
+      steps: [
+        {
+          title: "1. Pemeriksaan & Anestesi Lokal",
+          desc: "Dokter gigi mengevaluasi kedalaman lubang pada lapisan email/dentin. Jika lubang cukup dalam, diberikan anestesi lokal agar pasien nyaman dan bebas ngilu.",
+          note: "Area karies gelap terlihat jelas pada penampang mahkota gigi."
+        },
+        {
+          title: "2. Pembersihan Jaringan Karies",
+          desc: "Jaringan gigi yang telah berlubang dan terinfeksi bakteri dibersihkan secara menyeluruh hingga tersisa dinding dentin dan email yang sehat dan bersih.",
+          note: "Kavitas dibentuk rapi agar bahan tambalan dapat melekat kuat."
+        },
+        {
+          title: "3. Aplikasi Bonding & Tambalan Komposit",
+          desc: "Cavitas diberi cairan etsa dan perekat (bonding), lalu diisi selapis demi selapis dengan resin komposit yang warnanya disesuaikan dengan warna gigi asli.",
+          note: "Bahan komposit mengisi kembali bentuk anatomi mahkota gigi."
+        },
+        {
+          title: "4. Penyinaran Light-Cure & Pemolesan",
+          desc: "Tambalan disinari lampu biru khusus (LED curing light) agar mengeras sempurna dalam hitungan detik, lalu dipoles halus agar nyaman saat mengunyah.",
+          note: "Mahkota gigi kembali utuh, kuat, dan terlindung dari bakteri."
+        }
+      ]
+    },
+    root_canal: {
+      id: "root_canal",
+      name: "Perawatan Saluran Akar",
+      subtitle: "Root Canal Treatment (Infeksi Pulpa & Abses)",
+      badge: "Penyelamatan Gigi • 1–3 Kunjungan",
+      indication: "Dilakukan saat karies telah menembus pulpa (stadium 3 / pulpitis / abses) namun struktur akar dan tulang masih kuat dipertahankan.",
+      steps: [
+        {
+          title: "1. Pembukaan Akses Mahkota",
+          desc: "Setelah anestesi lokal bekerja, dokter membuka jalan masuk dari bagian atas mahkota menuju ruang pulpa dan membersihkan jaringan saraf yang meradang atau mati.",
+          note: "Akses terbuka langsung menuju ruang pulpa dan saluran akar."
+        },
+        {
+          title: "2. Pembersihan & Pembentukan Saluran Akar",
+          desc: "Menggunakan instrumen halus (file endodontik) dan cairan sterilisasi, seluruh bakteri di sepanjang saluran akar dibersihkan hingga ujung apeks.",
+          note: "Jarum file membersihkan saluran akar sehingga infeksi dan abses mereda."
+        },
+        {
+          title: "3. Pengisian Saluran Akar (Gutta-Percha)",
+          desc: "Saluran akar yang sudah steril dan kering diisi rapat dengan bahan biokompatibel bernama Gutta-Percha serta semen saluran akar untuk mencegah infeksi ulang.",
+          note: "Ruang saluran akar tertutup rapat dan jaringan ujung akar mulai pulih."
+        },
+        {
+          title: "4. Restorasi Tambalan Permanen / Mahkota",
+          desc: "Bagian atas mahkota ditutup permanen dengan tambalan kuat yang menyerupai gigi asli sehingga gigi tidak rapuh dan kembali berfungsi normal.",
+          note: "Gigi asli berhasil dipertahankan tanpa perlu dicabut."
+        }
+      ]
+    },
+    extraction: {
+      id: "extraction",
+      name: "Cabut Gigi",
+      subtitle: "Ekstraksi Gigi (Kerusakan Berat / Sisa Akar)",
+      badge: "Tindakan Bedah Ringan • Pilihan Terakhir",
+      indication: "Dilakukan bila mahkota hancur parah, tinggal sisa akar yang terinfeksi berat, atau tulang penyangga rusak parah sehingga gigi tidak dapat diselamatkan.",
+      steps: [
+        {
+          title: "1. Evaluasi Klinis & Anestesi Lokal",
+          desc: "Dokter menilai kondisi gigi, akar, serta tulang rahang (sering dibantu foto rontgen), lalu memberikan anestesi lokal hingga area gusi dan saraf benar-benar mati rasa.",
+          note: "Gigi mengalami kerusakan berat pada mahkota dan jaringan sekitar."
+        },
+        {
+          title: "2. Pelonggaran Ligamen Periodontal",
+          desc: "Dengan alat elevator (bein), dokter secara perlahan melonggarkan serat ligamen yang mengikat akar gigi ke dalam kantung tulang alveolar.",
+          note: "Gigi mulai longgar secara bertahap tanpa merusak tulang di sekitarnya."
+        },
+        {
+          title: "3. Pengangkatan Gigi dari Soket Rahang",
+          desc: "Gigi dijepit dengan tang ekstraksi khusus lalu diangkat perlahan keluar dari soket tulang rahang hingga seluruh akar terlepas utuh.",
+          note: "Soket tulang alveolar kosong dan dibersihkan dari sisa jaringan infeksi."
+        },
+        {
+          title: "4. Penekanan Kasa Steril & Penyembuhan",
+          desc: "Pasien menggigit kasa steril selama 30–45 menit untuk membentuk bekuan darah pelindung. Setelah sembuh, area kosong dianjurkan diganti gigi tiruan/implan agar gigi sebelahnya tidak bergeser.",
+          note: "Gunakan sikat lembut di area sekitar luka dan hindari berkumur terlalu keras di hari pertama."
+        }
+      ]
+    }
+  },
 
   // Tahapan Perkembangan Karies Gigi (Simulasi Interaktif 3D)
   cariesStages: [
@@ -347,9 +642,9 @@ const DENTAL_DATA = {
       stage: 2,
       badge: "Stadium 2 • Karies Dentin",
       title: "Karies Menembus Lapisan Dentin",
-      symptom: "Ngilu tajam saat makan/minum dingin, panas, atau manis",
+      symptom: "Terasa ngilu saat makan/minum dingin, panas, atau manis",
       desc: "Lubang telah menembus email dan menyebar cepat di lapisan dentin yang lebih lunak, membuka saluran mikroskopis (tubulus dentin) menuju saraf.",
-      action: "Wajib segera ditambal di dokter gigi sebelum bakteri menginfeksi ruang pulpa."
+      action: "Wajib segera ditambal di dokter gigi sebelum bakteri menginfeksi ruang dentin."
     },
     {
       stage: 3,

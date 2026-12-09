@@ -25,6 +25,8 @@ class Dental3DScene {
     this.anatomyModelGroup = new THREE.Group(); // Sub-group mesh anatomi yang dibangun ulang per jenis gigi
     this.plaqueGroup = new THREE.Group();
     this.cariesGroup = new THREE.Group();
+    this.habitsGroup = new THREE.Group();
+    this.treatmentGroup = new THREE.Group();
     this.guideBrushGroup = new THREE.Group();
     this.particlesGroup = new THREE.Group();
 
@@ -32,10 +34,14 @@ class Dental3DScene {
     this.currentToothType = 'molar';          // 'incisor' | 'canine' | 'premolar' | 'molar'
     this.highlightedArchType = null;          // Jenis gigi yang sedang di-highlight di rahang 3D
     this.viewMode = 'cross_section';          // 'full' | 'cross_section'
-    this.appMode = 'arch';                    // 'arch' | 'explore' | 'clean' | 'guide' | 'caries' | 'quiz'
+    this.appMode = 'arch';                    // 'arch' | 'explore' | 'caries' | 'clean' | 'guide' | 'habits' | 'symptoms' | 'treatment' | 'quiz'
     this.cleanTool = 'brush';                 // 'brush' | 'orbit'
     this.cariesStage = 0;                     // 0 | 1 | 2 | 3
     this.activeQuadrant = 0;                  // 0..3
+    this.treatmentProcedure = 'filling';      // 'filling' | 'root_canal' | 'extraction'
+    this.treatmentStep = 0;                   // 0..3
+    this.extractionLift = 0;                  // animasi pengangkatan gigi 0..2.3
+    this.extractionTargetLift = 0;
     this.selectedPartId = null;
     this.hoveredPartId = null;
 
@@ -118,6 +124,8 @@ class Dental3DScene {
     this.toothGroup.add(this.anatomyModelGroup);
     this.toothGroup.add(this.plaqueGroup);
     this.toothGroup.add(this.cariesGroup);
+    this.toothGroup.add(this.habitsGroup);
+    this.toothGroup.add(this.treatmentGroup);
     this.scene.add(this.toothGroup);
     this.scene.add(this.guideBrushGroup);
     this.scene.add(this.particlesGroup);
@@ -125,6 +133,8 @@ class Dental3DScene {
     this.buildFullDentalAnatomy(this.currentToothType);
     this.setupPlaqueSimulation();
     this.buildCariesMeshes();
+    this.buildHabitsMeshes();
+    this.buildTreatmentMeshes();
     this.buildGuideToothbrush3D();
 
     // 9. Setup Hotspots Pin 3D (Anatomi & 4 Jenis Gigi Rahang)
@@ -304,14 +314,14 @@ class Dental3DScene {
     // Urutan dari depan tengah ke belakang:
     // 0: Central Incisor, 1: Lateral Incisor, 2: Canine, 3: 1st Premolar, 4: 2nd Premolar, 5: 1st Molar, 6: 2nd Molar, 7: 3rd Molar
     const slotDefinitions = [
-      { type: 'incisor',  angle: 0.11, scale: [0.22, 0.34, 0.15] },
-      { type: 'incisor',  angle: 0.31, scale: [0.19, 0.31, 0.14] },
-      { type: 'canine',   angle: 0.51, scale: [0.22, 0.39, 0.20] },
+      { type: 'incisor', angle: 0.11, scale: [0.22, 0.34, 0.15] },
+      { type: 'incisor', angle: 0.31, scale: [0.19, 0.31, 0.14] },
+      { type: 'canine', angle: 0.51, scale: [0.22, 0.39, 0.20] },
       { type: 'premolar', angle: 0.72, scale: [0.24, 0.30, 0.25] },
       { type: 'premolar', angle: 0.92, scale: [0.25, 0.30, 0.26] },
-      { type: 'molar',    angle: 1.15, scale: [0.33, 0.30, 0.32] },
-      { type: 'molar',    angle: 1.38, scale: [0.31, 0.28, 0.30] },
-      { type: 'molar',    angle: 1.58, scale: [0.28, 0.26, 0.28] }
+      { type: 'molar', angle: 1.15, scale: [0.33, 0.30, 0.32] },
+      { type: 'molar', angle: 1.38, scale: [0.31, 0.28, 0.30] },
+      { type: 'molar', angle: 1.58, scale: [0.28, 0.26, 0.28] }
     ];
 
     const jaws = [
@@ -569,10 +579,10 @@ class Dental3DScene {
    */
   setupArchHotspots() {
     this.archHotspots = [
-      { id: 'incisor',  name: '1. Gigi Seri (Incisor)',       badge: '8 Gigi • Memotong',    pos: new THREE.Vector3(0.25, -0.35, 1.92) },
-      { id: 'canine',   name: '2. Gigi Taring (Canine)',      badge: '4 Gigi • Merobek',     pos: new THREE.Vector3(-1.05, -0.35, 1.62) },
-      { id: 'premolar', name: '3. Geraham Kecil (Premolar)',  badge: '8 Gigi • Meremukkan',  pos: new THREE.Vector3(1.55, 0.45, 1.05) },
-      { id: 'molar',    name: '4. Geraham Besar (Molar)',     badge: '12 Gigi • Menggiling', pos: new THREE.Vector3(-2.02, 0.42, -0.15) }
+      { id: 'incisor', name: '1. Gigi Seri (Incisor)', badge: '8 Gigi • Memotong', pos: new THREE.Vector3(0.25, -0.35, 1.92) },
+      { id: 'canine', name: '2. Gigi Taring (Canine)', badge: '4 Gigi • Merobek', pos: new THREE.Vector3(-1.05, -0.35, 1.62) },
+      { id: 'premolar', name: '3. Geraham Kecil (Premolar)', badge: '8 Gigi • Meremukkan', pos: new THREE.Vector3(1.55, 0.45, 1.05) },
+      { id: 'molar', name: '4. Geraham Besar (Molar)', badge: '12 Gigi • Menggiling', pos: new THREE.Vector3(-2.02, 0.42, -0.15) }
     ];
 
     const archHotspotContainer = document.getElementById('arch-hotspots-container');
@@ -604,6 +614,7 @@ class Dental3DScene {
       });
       el.addEventListener('mouseleave', () => {
         this.highlightArchToothType(null);
+        if (this.onToothTypeHoverCallback) this.onToothTypeHoverCallback(null);
       });
       archHotspotContainer.appendChild(el);
       h.element = el;
@@ -624,6 +635,8 @@ class Dental3DScene {
     this.buildFullDentalAnatomy(toothType);
     this.setupPlaqueSimulation();
     this.buildCariesMeshes();
+    this.buildHabitsMeshes();
+    this.buildTreatmentMeshes();
   }
 
   /**
@@ -652,10 +665,10 @@ class Dental3DScene {
 
     // Parameter proporsi geometri berdasarkan jenis gigi
     const crownConfig = {
-      incisor:  { topR: 0.98, botR: 0.72, height: 1.95 },
-      canine:   { topR: 1.05, botR: 0.78, height: 2.05 },
+      incisor: { topR: 0.98, botR: 0.72, height: 1.95 },
+      canine: { topR: 1.05, botR: 0.78, height: 2.05 },
       premolar: { topR: 1.15, botR: 0.88, height: 1.85 },
-      molar:    { topR: 1.35, botR: 1.05, height: 1.85 }
+      molar: { topR: 1.35, botR: 1.05, height: 1.85 }
     }[toothType];
 
     // ==========================================
@@ -1204,7 +1217,9 @@ class Dental3DScene {
     // Hotspot anatomi tunggal
     this.hotspots.forEach(h => {
       if (!h.element) return;
-      if (this.appMode !== 'explore' && this.appMode !== 'quiz') {
+      // Di Kuis 3D pin disembunyikan: setiap pin menandai satu bagian anatomi, sehingga
+      // jawaban bisa ditemukan hanya dengan mencoba keenam pin tanpa mengenali bagiannya
+      if (this.appMode !== 'explore') {
         h.element.style.display = 'none';
         return;
       }
@@ -1400,6 +1415,8 @@ class Dental3DScene {
           if (window.dentalAudio) window.dentalAudio.playSparkle();
 
           this.plaqueGroup.remove(plaque);
+          plaque.geometry.dispose();
+          plaque.material.dispose();
           this.plaques.splice(i, 1);
 
           const remaining = this.plaques.length;
@@ -1620,6 +1637,25 @@ class Dental3DScene {
         this.animateCameraResponsive(new THREE.Vector3(0, 0.6, 5.8), new THREE.Vector3(0, 0.4, 0),
           new THREE.Vector3(0, 0.95, 0), 2.2, 1.4);
         break;
+      case 'habits':
+        this.animateCameraResponsive(new THREE.Vector3(0.3, 0.7, 5.8), new THREE.Vector3(0, 0.25, 0),
+          new THREE.Vector3(0, 0.1, 0), 2.0, 2.3);
+        break;
+      case 'symptoms':
+        this.focusCariesStage(this.cariesStage);
+        break;
+      case 'treatment':
+        if (this.treatmentProcedure === 'extraction') {
+          this.animateCameraResponsive(new THREE.Vector3(0.4, 0.85, 6.2), new THREE.Vector3(0, 0.15, 0),
+            new THREE.Vector3(0, 0.2, 0), 2.1, 2.7);
+        } else if (this.treatmentProcedure === 'root_canal') {
+          this.animateCameraResponsive(new THREE.Vector3(0, -0.2, 5.6), new THREE.Vector3(0, -0.45, 0),
+            new THREE.Vector3(0, -0.35, 0), 1.9, 2.55);
+        } else {
+          this.animateCameraResponsive(new THREE.Vector3(0.2, 1.25, 4.9), new THREE.Vector3(0, 0.85, 0),
+            new THREE.Vector3(0, 0.85, 0), 1.65, 1.35);
+        }
+        break;
       default: // explore & quiz
         this.frameAnatomyView();
     }
@@ -1778,6 +1814,404 @@ class Dental3DScene {
   }
 
   /**
+   * Mengembalikan warna/kilau material bersama ke kondisi awal sebelum mode khusus dijalankan
+   */
+  resetMaterialVisuals() {
+    if (this.matEnamelFull) {
+      this.matEnamelFull.color.setHex(0xf3f8fb);
+      this.matEnamelFull.roughness = 0.16;
+      this.matEnamelFull.clearcoat = 0.95;
+      this.matEnamelFull.emissive.setHex(0x000000);
+      this.matEnamelFull.emissiveIntensity = 0;
+    }
+    if (this.matEnamelCut) {
+      this.matEnamelCut.color.setHex(0xf5fafc);
+      this.matEnamelCut.roughness = 0.18;
+      this.matEnamelCut.clearcoat = 0.85;
+    }
+    if (this.matGum) {
+      this.matGum.color.setHex(0xf472b6);
+      this.matGum.emissive.setHex(0x000000);
+      this.matGum.emissiveIntensity = 0;
+    }
+    if (this.matPulp) {
+      this.matPulp.emissive.setHex(0x7f1d1d);
+      this.matPulp.emissiveIntensity = 0.45;
+    }
+    if (this.meshCrownFull) {
+      this.meshCrownFull.visible = (this.viewMode === 'full');
+      this.meshCrownFull.position.y = 0.85;
+      this.meshCrownFull.rotation.set(0, 0, 0);
+    }
+    if (this.rootGroupFull) {
+      this.rootGroupFull.visible = (this.viewMode === 'full');
+      this.rootGroupFull.position.y = 0;
+      this.rootGroupFull.rotation.set(0, 0, 0);
+    }
+    this.extractionLift = 0;
+    this.extractionTargetLift = 0;
+  }
+
+  /**
+   * ============================================================================
+   * SIMULASI KEBIASAAN (DAMPAK POLA HIDUP PADA EMAIL, PLAK & GUSI 3D)
+   * ============================================================================
+   */
+  buildHabitsMeshes() {
+    this.disposeGroupChildren(this.habitsGroup, true);
+    this.habitPlaqueSpots = [];
+
+    const xScale = (this.currentToothType === 'molar') ? 1.0 : 0.78;
+    const zScale = (this.currentToothType === 'incisor') ? 0.58 : (this.currentToothType === 'canine' ? 0.78 : 0.95);
+
+    const coords = [
+      new THREE.Vector3(0.0, 1.72, 0.14 * zScale),
+      new THREE.Vector3(0.36 * xScale, 1.72, 0.22 * zScale),
+      new THREE.Vector3(-0.36 * xScale, 1.72, 0.22 * zScale),
+      new THREE.Vector3(0.35 * xScale, 0.88, 0.96 * zScale),
+      new THREE.Vector3(-0.35 * xScale, 0.86, 0.96 * zScale),
+      new THREE.Vector3(0.0, 0.82, 1.06 * zScale),
+      new THREE.Vector3(0.28 * xScale, 0.34, 1.14 * zScale),
+      new THREE.Vector3(-0.28 * xScale, 0.34, 1.14 * zScale),
+      new THREE.Vector3(0.0, 0.28, 1.16 * zScale)
+    ];
+
+    coords.forEach(pos => {
+      const mat = new THREE.MeshStandardMaterial({
+        color: 0xb6cc29,
+        roughness: 0.85,
+        emissive: 0x4b5309,
+        emissiveIntensity: 0.35,
+        transparent: true,
+        opacity: 0
+      });
+      const mesh = new THREE.Mesh(new THREE.DodecahedronGeometry(0.24, 1), mat);
+      mesh.position.copy(pos);
+      mesh.scale.set(1.2, 0.65, 1.0);
+      this.habitsGroup.add(mesh);
+      this.habitPlaqueSpots.push(mesh);
+    });
+
+    // Indikator abrasi leher gigi akibat sikat terlalu keras / asam
+    const wearMat = new THREE.MeshStandardMaterial({
+      color: 0xeab308,
+      roughness: 0.75,
+      transparent: true,
+      opacity: 0
+    });
+    this.habitWearRing = new THREE.Mesh(new THREE.TorusGeometry(0.98 * xScale, 0.08, 12, 36), wearMat);
+    this.habitWearRing.rotation.x = Math.PI / 2;
+    this.habitWearRing.position.set(0, 0.18, 0.05);
+    this.habitWearRing.scale.set(1.05, zScale, 1.0);
+    this.habitsGroup.add(this.habitWearRing);
+
+    // Perisai kilau fluoride saat kebiasaan sehat optimal
+    const shieldMat = new THREE.MeshBasicMaterial({
+      color: 0x38bdf8,
+      transparent: true,
+      opacity: 0,
+      wireframe: true
+    });
+    this.habitShieldMesh = new THREE.Mesh(new THREE.SphereGeometry(1.58, 20, 14), shieldMat);
+    this.habitShieldMesh.position.set(0, 0.85, 0);
+    this.habitShieldMesh.scale.set(0.95, 1.05, zScale);
+    this.habitsGroup.add(this.habitShieldMesh);
+
+    this.habitsGroup.visible = (this.appMode === 'habits');
+  }
+
+  /**
+   * Menerapkan dampak kebiasaan ke model 3D
+   * impact = { score (0..100), plaqueLevel (0..1), enamelWear (0..1), gumInflam (0..1) }
+   */
+  setHabitsVisual(impact) {
+    const score = THREE.MathUtils.clamp(impact.score ?? 50, 0, 100);
+    const plaque = THREE.MathUtils.clamp(impact.plaqueLevel ?? 0, 0, 1);
+    const wear = THREE.MathUtils.clamp(impact.enamelWear ?? 0, 0, 1);
+    const gumInf = THREE.MathUtils.clamp(impact.gumInflam ?? 0, 0, 1);
+
+    if (this.matEnamelFull) {
+      const healthyColor = new THREE.Color(0xf3f8fb);
+      const stainedColor = new THREE.Color(0xe3d8ad);
+      this.matEnamelFull.color.copy(healthyColor).lerp(stainedColor, Math.max(plaque * 0.75, wear * 0.65));
+      this.matEnamelFull.roughness = 0.14 + Math.max(plaque, wear) * 0.36;
+      this.matEnamelFull.clearcoat = 0.98 - Math.max(plaque, wear) * 0.65;
+    }
+
+    if (this.matGum) {
+      const healthyGum = new THREE.Color(0xf472b6);
+      const inflamedGum = new THREE.Color(0xdc2626);
+      this.matGum.color.copy(healthyGum).lerp(inflamedGum, gumInf);
+      this.matGum.emissive.setHex(gumInf > 0.3 ? 0x7f1d1d : 0x000000);
+      this.matGum.emissiveIntensity = gumInf * 0.4;
+    }
+
+    this.habitPlaqueSpots.forEach((spot, idx) => {
+      const threshold = idx / this.habitPlaqueSpots.length;
+      const active = plaque > threshold * 0.75;
+      spot.visible = active && plaque > 0.05;
+      spot.material.opacity = active ? THREE.MathUtils.clamp(plaque * 0.95, 0.2, 0.95) : 0;
+      const s = 0.65 + plaque * 0.55;
+      spot.scale.set(1.2 * s, 0.65 * s, 1.0 * s);
+    });
+
+    if (this.habitWearRing) {
+      this.habitWearRing.visible = (wear > 0.25);
+      this.habitWearRing.material.opacity = THREE.MathUtils.clamp((wear - 0.2) * 1.1, 0, 0.85);
+    }
+
+    if (this.habitShieldMesh) {
+      this.habitShieldMesh.visible = (score >= 80);
+      this.habitShieldMesh.material.opacity = (score >= 80) ? 0.14 : 0;
+    }
+  }
+
+  /**
+   * ============================================================================
+   * CEK KELUHAN (VISUALISASI KONDISI GIGI & GUSI BERDASARKAN KELUHAN)
+   * ============================================================================
+   */
+  setSymptomVisual(profile) {
+    if (!profile) return;
+    this.resetMaterialVisuals();
+    this.updateViewMode('cross_section');
+    this.cariesGroup.visible = (profile.cariesStage > 0);
+    this.setCariesStage(profile.cariesStage || 0);
+
+    if (profile.gumInflamed && this.matGum) {
+      this.matGum.color.setHex(0xdc2626);
+      this.matGum.emissive.setHex(0x7f1d1d);
+      this.matGum.emissiveIntensity = 0.45;
+    }
+    if (profile.severeDecay && this.matEnamelCut) {
+      this.matEnamelCut.color.setHex(0x9a8b78);
+      this.matEnamelCut.roughness = 0.65;
+    }
+    this.focusCariesStage(profile.cariesStage || 0);
+  }
+
+  /**
+   * ============================================================================
+   * PERJALANAN PERAWATAN 3D (TAMBAL GIGI, SALURAN AKAR, CABUT GIGI)
+   * ============================================================================
+   */
+  buildTreatmentMeshes() {
+    this.disposeGroupChildren(this.treatmentGroup, true);
+
+    const isTwoRooted = (this.currentToothType === 'molar');
+    const apexY = (this.currentToothType === 'canine') ? -2.65 : -2.42;
+    const pulpTopY = (this.currentToothType === 'canine') ? 1.28 : 1.12;
+
+    // --- 1. TAMBAL GIGI (FILLING) ---
+    this.treatFillingGroup = new THREE.Group();
+
+    // Kavitas bersih (setelah karies dibersihkan)
+    const cavityShape = new THREE.Shape();
+    cavityShape.moveTo(-0.24, 1.52);
+    cavityShape.bezierCurveTo(-0.34, 1.2, -0.28, 0.98, 0.0, 0.94);
+    cavityShape.bezierCurveTo(0.28, 0.98, 0.34, 1.2, 0.24, 1.52);
+    cavityShape.closePath();
+    this.treatCavityMesh = new THREE.Mesh(
+      new THREE.ShapeGeometry(cavityShape),
+      new THREE.MeshStandardMaterial({ color: 0xd6c79c, roughness: 0.7, side: THREE.DoubleSide })
+    );
+    this.treatCavityMesh.position.set(0, 0, 0.029);
+    this.treatFillingGroup.add(this.treatCavityMesh);
+
+    // Tambalan Resin Komposit (sewarna gigi bersih)
+    this.treatCompositeMesh = new THREE.Mesh(
+      new THREE.ShapeGeometry(cavityShape),
+      new THREE.MeshPhysicalMaterial({ color: 0xf8fafc, roughness: 0.14, clearcoat: 0.95, emissive: 0xbae6fd, emissiveIntensity: 0.12, side: THREE.DoubleSide })
+    );
+    this.treatCompositeMesh.position.set(0, 0, 0.032);
+    this.treatFillingGroup.add(this.treatCompositeMesh);
+
+    // Lampu LED Light-Cure Biru
+    this.treatCureLightGroup = new THREE.Group();
+    const wandTip = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.11, 0.14, 0.55, 16),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.3, metalness: 0.4 })
+    );
+    wandTip.position.set(0, 2.35, 0.12);
+    const blueBeam = new THREE.Mesh(
+      new THREE.ConeGeometry(0.45, 1.15, 24, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.38, side: THREE.DoubleSide })
+    );
+    blueBeam.position.set(0, 1.75, 0.12);
+    this.treatCureLightGroup.add(wandTip, blueBeam);
+    this.treatFillingGroup.add(this.treatCureLightGroup);
+
+    this.treatmentGroup.add(this.treatFillingGroup);
+
+    // --- 2. PERAWATAN SALURAN AKAR (ROOT CANAL) ---
+    this.treatRctGroup = new THREE.Group();
+
+    // Lubang akses mahkota ke atap pulpa
+    const accessShape = new THREE.Shape();
+    accessShape.moveTo(-0.14, 1.65);
+    accessShape.lineTo(-0.14, 0.95);
+    accessShape.lineTo(0.14, 0.95);
+    accessShape.lineTo(0.14, 1.65);
+    accessShape.closePath();
+    this.treatAccessHole = new THREE.Mesh(
+      new THREE.ShapeGeometry(accessShape),
+      new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.75, side: THREE.DoubleSide })
+    );
+    this.treatAccessHole.position.set(0, 0, 0.029);
+    this.treatRctGroup.add(this.treatAccessHole);
+
+    // Jarum K-File Endodontik (beranimasi naik turun di saluran akar)
+    this.treatEndoFileGroup = new THREE.Group();
+    const fileHandle = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.09, 0.08, 0.42, 12),
+      new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.3 })
+    );
+    fileHandle.position.set(isTwoRooted ? -0.22 : 0, 2.05, 0.05);
+    const fileNeedle = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.028, 0.008, 3.4, 8),
+      new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.85, roughness: 0.2 })
+    );
+    fileNeedle.position.set(isTwoRooted ? -0.22 : 0, 0.2, 0.05);
+    if (isTwoRooted) {
+      fileHandle.rotation.z = 0.08;
+      fileNeedle.rotation.z = 0.08;
+    }
+    this.treatEndoFileGroup.add(fileHandle, fileNeedle);
+    this.treatRctGroup.add(this.treatEndoFileGroup);
+
+    // Pengisian Saluran Akar dengan Gutta-Percha (oranye-merah muda)
+    this.treatGuttaPerchaGroup = new THREE.Group();
+    const gpMat = new THREE.MeshStandardMaterial({
+      color: 0xfb7185,
+      roughness: 0.35,
+      emissive: 0xe11d48,
+      emissiveIntensity: 0.25,
+      side: THREE.DoubleSide
+    });
+    if (isTwoRooted) {
+      const gpCurveL = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-0.14, 0.95, 0.032),
+        new THREE.Vector3(-0.34, 0.15, 0.032),
+        new THREE.Vector3(-0.46, -1.0, 0.032),
+        new THREE.Vector3(-0.42, -2.42, 0.032)
+      ]);
+      const gpCurveR = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0.14, 0.95, 0.032),
+        new THREE.Vector3(0.32, 0.15, 0.032),
+        new THREE.Vector3(0.44, -1.0, 0.032),
+        new THREE.Vector3(0.40, -2.35, 0.032)
+      ]);
+      this.treatGuttaPerchaGroup.add(
+        new THREE.Mesh(new THREE.TubeGeometry(gpCurveL, 24, 0.065, 8, false), gpMat),
+        new THREE.Mesh(new THREE.TubeGeometry(gpCurveR, 24, 0.06, 8, false), gpMat)
+      );
+    } else {
+      const gpCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, pulpTopY - 0.1, 0.032),
+        new THREE.Vector3(0, 0.0, 0.032),
+        new THREE.Vector3(0, apexY + 0.08, 0.032)
+      ]);
+      this.treatGuttaPerchaGroup.add(
+        new THREE.Mesh(new THREE.TubeGeometry(gpCurve, 24, 0.075, 8, false), gpMat)
+      );
+    }
+    this.treatRctGroup.add(this.treatGuttaPerchaGroup);
+
+    // Tambalan Permanen / Mahkota Penutup
+    this.treatCrownSeal = new THREE.Mesh(
+      new THREE.ShapeGeometry(accessShape),
+      new THREE.MeshPhysicalMaterial({ color: 0xf8fafc, roughness: 0.14, clearcoat: 0.95, side: THREE.DoubleSide })
+    );
+    this.treatCrownSeal.position.set(0, 0, 0.034);
+    this.treatRctGroup.add(this.treatCrownSeal);
+
+    this.treatmentGroup.add(this.treatRctGroup);
+
+    // --- 3. CABUT GIGI (EXTRACTION) ---
+    this.treatExtractionGroup = new THREE.Group();
+
+    // Noda kerusakan berat pada mahkota utuh sebelum dicabut
+    this.treatSevereDamage = new THREE.Mesh(
+      new THREE.DodecahedronGeometry(0.46, 1),
+      new THREE.MeshStandardMaterial({ color: 0x3b2314, roughness: 0.95 })
+    );
+    this.treatSevereDamage.position.set(0.1, 1.55, 0.45);
+    this.treatSevereDamage.scale.set(1.2, 0.85, 0.9);
+    this.treatExtractionGroup.add(this.treatSevereDamage);
+
+    // Kasa steril putih di atas soket gusi setelah pencabutan
+    const gauzeGeom = new THREE.CylinderGeometry(0.85, 0.92, 0.42, 24);
+    this.treatGauzeMesh = new THREE.Mesh(
+      gauzeGeom,
+      new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.9 })
+    );
+    this.treatGauzeMesh.position.set(0, 0.12, 0);
+    this.treatGauzeMesh.scale.set(1.05, 1.0, 0.85);
+    this.treatExtractionGroup.add(this.treatGauzeMesh);
+
+    this.treatmentGroup.add(this.treatExtractionGroup);
+    this.treatmentGroup.visible = (this.appMode === 'treatment');
+  }
+
+  setTreatmentStep(procedureId, stepIdx) {
+    this.treatmentProcedure = procedureId;
+    this.treatmentStep = stepIdx;
+    this.resetMaterialVisuals();
+
+    if (this.treatFillingGroup) this.treatFillingGroup.visible = (procedureId === 'filling');
+    if (this.treatRctGroup) this.treatRctGroup.visible = (procedureId === 'root_canal');
+    if (this.treatExtractionGroup) this.treatExtractionGroup.visible = (procedureId === 'extraction');
+
+    if (procedureId === 'filling') {
+      this.updateViewMode('cross_section');
+      this.cariesGroup.visible = (stepIdx === 0);
+      this.setCariesStage(stepIdx === 0 ? 2 : 0);
+      if (this.treatCavityMesh) this.treatCavityMesh.visible = (stepIdx === 1);
+      if (this.treatCompositeMesh) this.treatCompositeMesh.visible = (stepIdx >= 2);
+      if (this.treatCureLightGroup) this.treatCureLightGroup.visible = (stepIdx === 3);
+    } else if (procedureId === 'root_canal') {
+      this.updateViewMode('cross_section');
+      this.cariesGroup.visible = (stepIdx <= 1);
+      this.setCariesStage(stepIdx === 0 ? 3 : (stepIdx === 1 ? 2 : 0));
+      if (this.treatAccessHole) this.treatAccessHole.visible = (stepIdx <= 2);
+      if (this.treatEndoFileGroup) this.treatEndoFileGroup.visible = (stepIdx === 1);
+      if (this.treatGuttaPerchaGroup) this.treatGuttaPerchaGroup.visible = (stepIdx >= 2);
+      if (this.treatCrownSeal) this.treatCrownSeal.visible = (stepIdx === 3);
+    } else if (procedureId === 'extraction') {
+      this.updateViewMode('full');
+      this.cariesGroup.visible = false;
+      this.setCariesStage(0);
+
+      if (stepIdx === 0) {
+        this.extractionTargetLift = 0;
+        if (this.matGum) {
+          this.matGum.color.setHex(0xdc2626);
+          this.matGum.emissive.setHex(0x7f1d1d);
+          this.matGum.emissiveIntensity = 0.35;
+        }
+        if (this.treatSevereDamage) this.treatSevereDamage.visible = true;
+        if (this.treatGauzeMesh) this.treatGauzeMesh.visible = false;
+      } else if (stepIdx === 1) {
+        this.extractionTargetLift = 0.35;
+        if (this.treatSevereDamage) this.treatSevereDamage.visible = true;
+        if (this.treatGauzeMesh) this.treatGauzeMesh.visible = false;
+      } else if (stepIdx === 2) {
+        this.extractionTargetLift = 2.35;
+        if (this.treatSevereDamage) this.treatSevereDamage.visible = true;
+        if (this.treatGauzeMesh) this.treatGauzeMesh.visible = false;
+      } else {
+        this.extractionTargetLift = 2.6;
+        if (this.meshCrownFull) this.meshCrownFull.visible = false;
+        if (this.rootGroupFull) this.rootGroupFull.visible = false;
+        if (this.treatSevereDamage) this.treatSevereDamage.visible = false;
+        if (this.treatGauzeMesh) this.treatGauzeMesh.visible = true;
+      }
+    }
+
+    this.frameModeView();
+  }
+
+  /**
    * MODEL SIKAT GIGI 3D ANIMASI UNTUK MODE PANDUAN 2 MENIT (SUDUT 45 DERAJAT)
    */
   buildGuideToothbrush3D() {
@@ -1904,11 +2338,14 @@ class Dental3DScene {
     this.archGroup.visible = useFullArch;
     this.toothGroup.visible = !useFullArch;
 
-    // Reset visibilitas grup mode khusus
+    // Reset visibilitas grup mode khusus & material
     this.plaqueGroup.visible = false;
     this.cariesGroup.visible = false;
+    this.habitsGroup.visible = false;
+    this.treatmentGroup.visible = false;
     this.guideBrushGroup.visible = false;
     this.setCariesStage(0);
+    this.resetMaterialVisuals();
     this.setArchJawOpenState(mode === 'guide');
 
     const brushCursor = document.getElementById('brush-cursor-indicator');
@@ -1930,6 +2367,25 @@ class Dental3DScene {
     } else if (mode === 'caries') {
       this.updateViewMode('cross_section');
       this.cariesGroup.visible = true;
+      this.controls.autoRotate = false;
+      this.controls.enabled = true;
+      this.toothGroup.rotation.set(0, 0, 0);
+      this.frameModeView();
+    } else if (mode === 'habits') {
+      this.updateViewMode('full');
+      this.habitsGroup.visible = true;
+      this.controls.autoRotate = false;
+      this.controls.enabled = true;
+      this.toothGroup.rotation.set(0, 0, 0);
+      this.frameModeView();
+    } else if (mode === 'symptoms') {
+      this.updateViewMode('cross_section');
+      this.controls.autoRotate = false;
+      this.controls.enabled = true;
+      this.toothGroup.rotation.set(0, 0, 0);
+      this.frameModeView();
+    } else if (mode === 'treatment') {
+      this.treatmentGroup.visible = true;
       this.controls.autoRotate = false;
       this.controls.enabled = true;
       this.toothGroup.rotation.set(0, 0, 0);
@@ -1961,6 +2417,21 @@ class Dental3DScene {
     if (this.appMode === 'clean') {
       this.controls.enabled = (tool !== 'brush');
     }
+  }
+
+  /**
+   * Mesh interaktif yang BENAR-BENAR tampil di layar. Raycaster Three.js tidak memeriksa
+   * visibilitas, dan mesh anak (mis. akar di rootGroupFull) tetap visible=true walau grup
+   * induknya disembunyikan. Tanpa ini, akar 3D utuh yang tak terlihat ikut terkena klik di
+   * mode Penampang dan 'menutupi' Dentin/Pulpa (jawaban kuis jadi salah).
+   */
+  getRaycastableMeshes() {
+    return this.interactiveMeshes.filter(m => {
+      for (let o = m; o; o = o.parent) {
+        if (!o.visible) return false;
+      }
+      return true;
+    });
   }
 
   // --- EVENT HANDLING ---
@@ -2010,13 +2481,14 @@ class Dental3DScene {
           this.hoveredPartId = null;
           dom.style.cursor = 'default';
           this.highlightArchToothType(null);
+          if (this.onToothTypeHoverCallback) this.onToothTypeHoverCallback(null);
         }
         return;
       }
 
       if (this.appMode !== 'explore' && this.appMode !== 'quiz') return;
 
-      const visibleMeshes = this.interactiveMeshes.filter(m => m.visible);
+      const visibleMeshes = this.getRaycastableMeshes();
       const intersects = this.raycaster.intersectObjects(visibleMeshes, true);
 
       if (intersects.length > 0) {
@@ -2067,7 +2539,7 @@ class Dental3DScene {
 
       if (this.appMode !== 'explore' && this.appMode !== 'quiz') return;
 
-      const visibleMeshes = this.interactiveMeshes.filter(m => m.visible);
+      const visibleMeshes = this.getRaycastableMeshes();
       const intersects = this.raycaster.intersectObjects(visibleMeshes, true);
 
       if (intersects.length > 0) {
@@ -2328,6 +2800,57 @@ class Dental3DScene {
       this.guideBrushGroup.position.x *= -1;
       this.guideBrushGroup.rotation.y *= -1;
       this.guideBrushGroup.scale.x *= -1;
+    }
+
+    // Animasi Mode Simulasi Kebiasaan (perisai kilau fluoride berputar pelan)
+    if (this.appMode === 'habits' && this.habitShieldMesh && this.habitShieldMesh.visible) {
+      this.habitShieldMesh.rotation.y = performance.now() * 0.0008;
+    }
+
+    // Animasi Mode Cek Keluhan saat kondisi Stadium 3 (abses berdenyut)
+    if (this.appMode === 'symptoms' && this.cariesStage === 3 && this.meshAbscessMesial) {
+      const pulse = 1.0 + Math.sin(performance.now() * 0.006) * 0.14;
+      this.meshAbscessMesial.scale.set(1.15 * pulse, 0.9 * pulse, 0.65 * pulse);
+      if (this.meshAbscessDistal) {
+        this.meshAbscessDistal.scale.set(1.1 * pulse, 0.85 * pulse, 0.65 * pulse);
+      }
+    }
+
+    // Animasi Mode Perjalanan Perawatan 3D
+    if (this.appMode === 'treatment' && this.treatmentGroup.visible) {
+      const now = performance.now();
+
+      // Light-cure biru berdenyut lembut pada Tambal Gigi Langkah 4
+      if (this.treatmentProcedure === 'filling' && this.treatCureLightGroup && this.treatCureLightGroup.visible) {
+        const beam = this.treatCureLightGroup.children[1];
+        if (beam) {
+          beam.material.opacity = 0.25 + Math.sin(now * 0.008) * 0.18;
+        }
+      }
+
+      // Jarum K-File naik-turun membersihkan saluran akar pada Saluran Akar Langkah 2
+      if (this.treatmentProcedure === 'root_canal' && this.treatEndoFileGroup && this.treatEndoFileGroup.visible) {
+        this.treatEndoFileGroup.position.y = Math.sin(now * 0.008) * 0.18;
+      }
+
+      // Animasi goyangan & pengangkatan gigi pada Cabut Gigi
+      if (this.treatmentProcedure === 'extraction') {
+        this.extractionLift += (this.extractionTargetLift - this.extractionLift) * 0.08;
+        const wiggle = (this.treatmentStep === 1) ? Math.sin(now * 0.01) * 0.06 : 0;
+
+        if (this.meshCrownFull) {
+          this.meshCrownFull.position.y = 0.85 + this.extractionLift;
+          this.meshCrownFull.rotation.z = wiggle;
+        }
+        if (this.rootGroupFull) {
+          this.rootGroupFull.position.y = this.extractionLift;
+          this.rootGroupFull.rotation.z = wiggle;
+        }
+        if (this.treatSevereDamage && this.treatSevereDamage.visible) {
+          this.treatSevereDamage.position.y = 1.55 + this.extractionLift;
+          this.treatSevereDamage.rotation.z = wiggle;
+        }
+      }
     }
 
     this.updateHotspotsProjection();

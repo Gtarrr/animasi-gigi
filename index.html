@@ -1,26 +1,29 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>DentaSphere 3D - Edukasi & Anatomi Kesehatan Gigi Interaktif</title>
-  <meta name="description" content="Web animasi interaktif 3D edukasi kesehatan gigi untuk masyarakat umum. Pelajari bagian anatomi gigi dan mulut, simulasi menyikat plak, panduan 2 menit, dan mitos vs fakta.">
-  
+  <meta name="description"
+    content="Web animasi interaktif 3D edukasi kesehatan gigi. Pelajari anatomi gigi, simulasi tahapan karies, simulasi kebiasaan, cek keluhan, perjalanan perawatan (tambal, saluran akar, cabut gigi), dan kuis mitos atau fakta.">
+
   <!-- Font Plus Jakarta Sans dimuat lokal dari folder fonts/ (lihat @font-face di style.css) -->
   <!-- Stylesheet Utama -->
   <link rel="stylesheet" href="css/style.css">
-  
+
   <!-- Three.js r128 & OrbitControls (disimpan lokal agar aplikasi tetap berjalan tanpa internet) -->
   <script src="js/lib/three.min.js"></script>
   <script src="js/lib/OrbitControls.js"></script>
 </head>
+
 <body>
 
   <div id="app-container">
 
     <!-- ================= NAVBAR ================= -->
     <header class="navbar">
-      <div class="brand" onclick="location.reload()">
+      <div class="brand" role="button" tabindex="0" aria-label="DentaSphere 3D - Muat ulang halaman">
         <div class="brand-icon">🦷</div>
         <div class="brand-text">
           <h1>DentaSphere 3D</h1>
@@ -55,14 +58,29 @@
           <span class="tab-text">Panduan 2 Menit</span>
           <span class="tab-text-short">2 Menit</span>
         </button>
+        <button class="tab-btn" data-tab="habits" id="tab-habits">
+          <span class="tab-icon" aria-hidden="true">🥤</span>
+          <span class="tab-text">Simulasi Kebiasaan</span>
+          <span class="tab-text-short">Kebiasaan</span>
+        </button>
+        <button class="tab-btn" data-tab="symptoms" id="tab-symptoms">
+          <span class="tab-icon" aria-hidden="true">🩺</span>
+          <span class="tab-text">Cek Keluhan</span>
+          <span class="tab-text-short">Keluhan</span>
+        </button>
+        <button class="tab-btn" data-tab="treatment" id="tab-treatment">
+          <span class="tab-icon" aria-hidden="true">🏥</span>
+          <span class="tab-text">Perjalanan Perawatan</span>
+          <span class="tab-text-short">Perawatan</span>
+        </button>
         <button class="tab-btn" data-tab="quiz" id="tab-quiz">
           <span class="tab-icon" aria-hidden="true">🎯</span>
           <span class="tab-text">Kuis 3D</span>
-          <span class="tab-text-short">Kuis</span>
+          <span class="tab-text-short">Kuis 3D</span>
         </button>
         <button class="tab-btn" data-tab="myths" id="tab-myths">
           <span class="tab-icon" aria-hidden="true">💡</span>
-          <span class="tab-text">Mitos vs Fakta</span>
+          <span class="tab-text">Kuis Mitos/Fakta</span>
           <span class="tab-text-short">Mitos</span>
         </button>
       </nav>
@@ -140,7 +158,8 @@
           <span class="arch-hero-badge">🦷 32 Gigi Dewasa • 4 Jenis Utama Gigi Manusia</span>
           <h2 class="arch-hero-title">Eksplorasi Kerangka Gigi 3D</h2>
           <p class="arch-hero-desc">
-            Arahkan kursor untuk menyorot kelompok gigi pada rahang 3D, lalu <strong>klik salah satu jenis gigi</strong> di bawah atau langsung pada model 3D untuk membuka penampang anatomi detailnya:
+            Arahkan kursor untuk menyorot kelompok gigi pada rahang 3D, lalu <strong>klik salah satu jenis gigi</strong>
+            di bawah atau langsung pada model 3D untuk membuka penampang anatomi detailnya:
           </p>
         </div>
         <div class="tooth-type-cards-grid sheet-peek">
@@ -149,7 +168,7 @@
               <span class="tt-dot"></span>
               <span class="tt-count">8 Gigi</span>
             </div>
-            <div class="tt-name">1. Gigi Seri (Incisor)</div>
+            <div class="tt-name">1. Gigi Seri (Insisivus)</div>
             <div class="tt-func">Memotong & menggigit makanan • 1 Akar</div>
           </button>
           <button class="tooth-type-card type-canine" data-tooth-type="canine">
@@ -157,7 +176,7 @@
               <span class="tt-dot"></span>
               <span class="tt-count">4 Gigi</span>
             </div>
-            <div class="tt-name">2. Gigi Taring (Canine)</div>
+            <div class="tt-name">2. Gigi Taring (Kaninus)</div>
             <div class="tt-func">Merobek & mencabik makanan • Akar terpanjang</div>
           </button>
           <button class="tooth-type-card type-premolar" data-tooth-type="premolar">
@@ -201,7 +220,8 @@
         </div>
         <div class="clean-guide-box">
           <strong>Cara Menyikat Plak:</strong>
-          <p>Tahan klik kiri mouse (atau sentuh & geser jari) di atas noda plak kekuningan pada permukaan mahkota dan leher gusi hingga seluruh kuman hilang.</p>
+          <p>Tahan klik kiri mouse (atau sentuh & geser jari) di atas noda plak kekuningan pada permukaan mahkota dan
+            leher gusi hingga seluruh kuman hilang.</p>
           <ul>
             <li>Gunakan <strong>Mode Sikat</strong> agar gigi terkunci stabil saat disikat.</li>
             <li>Gunakan <strong>Putar Gigi</strong> untuk memeriksa sisa plak di sisi samping.</li>
@@ -224,30 +244,37 @@
       <div class="mode-hud-card" id="hud-guide-mode">
         <div class="timer-display-row sheet-peek">
           <div>
-            <div style="font-size: 0.72rem; color: #94a3b8; text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em;">Waktu Tersisa</div>
+            <div
+              style="font-size: 0.72rem; color: #94a3b8; text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em;">
+              Waktu Tersisa</div>
             <div class="timer-circle" id="timer-display">02:00</div>
           </div>
           <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px;">
-            <div style="font-size: 0.72rem; color: #94a3b8; text-transform: uppercase; font-weight: 700;">Kuadran Gigi</div>
+            <div style="font-size: 0.72rem; color: #94a3b8; text-transform: uppercase; font-weight: 700;">Kuadran Gigi
+            </div>
             <div class="quadrant-indicator">
-              <button type="button" class="quadrant-box active" title="Kanan Atas" aria-label="Kuadran Kanan Atas">KA</button>
+              <button type="button" class="quadrant-box active" title="Kanan Atas"
+                aria-label="Kuadran Kanan Atas">KA</button>
               <button type="button" class="quadrant-box" title="Kiri Atas" aria-label="Kuadran Kiri Atas">KiA</button>
               <button type="button" class="quadrant-box" title="Kiri Bawah" aria-label="Kuadran Kiri Bawah">KiB</button>
-              <button type="button" class="quadrant-box" title="Kanan Bawah & Lidah" aria-label="Kuadran Kanan Bawah dan Lidah">KB</button>
+              <button type="button" class="quadrant-box" title="Kanan Bawah & Lidah"
+                aria-label="Kuadran Kanan Bawah dan Lidah">KB</button>
             </div>
           </div>
         </div>
         <div class="guide-step-card">
           <div class="guide-step-title" id="guide-step-title">Kuadran Kanan Atas (Sudut 45°)</div>
           <div class="guide-step-desc" id="guide-step-desc">
-            Arahkan bulu sikat 45 derajat ke perbatasan gusi dan gigi. Gunakan gerakan memutar lembut dan bersihkan permukaan kunyah.
+            Arahkan bulu sikat 45 derajat ke perbatasan gusi dan gigi. Gunakan gerakan memutar lembut dan bersihkan
+            permukaan kunyah.
           </div>
         </div>
         <div class="timer-controls sheet-peek">
           <button class="action-btn btn-primary" id="timer-start-btn">
             <span>▶️</span> Mulai Sikat
           </button>
-          <button class="action-btn" id="timer-reset-btn" style="background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2);">
+          <button class="action-btn" id="timer-reset-btn"
+            style="background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2);">
             Reset
           </button>
         </div>
@@ -272,10 +299,12 @@
           <div class="caries-stage-title" id="caries-stage-title">Gigi Sehat & Utuh</div>
           <div class="caries-symptom" id="caries-stage-symptom">✨ Gejala: Tidak ada rasa ngilu atau nyeri</div>
           <p class="caries-desc" id="caries-stage-desc">
-            Lapisan email tampak putih berkilau dan padat, melindungi dentin serta ruang saraf pulpa dari bakteri maupun perubahan suhu.
+            Lapisan email tampak putih berkilau dan padat, melindungi dentin serta ruang saraf pulpa dari bakteri maupun
+            perubahan suhu.
           </p>
           <div class="caries-action" id="caries-stage-action">
-            🛡️ <strong>Solusi Medis:</strong> Pertahankan menyikat gigi 2x sehari dengan pasta gigi berfluoride dan lakukan flossing.
+            🛡️ <strong>Solusi Medis:</strong> Pertahankan menyikat gigi 2x sehari dengan pasta gigi berfluoride dan
+            lakukan flossing.
           </div>
         </div>
       </div>
@@ -291,7 +320,8 @@
         </div>
         <div class="quiz-question-box sheet-peek">
           <div class="quiz-question-text" id="quiz-question-text">
-            Bagian manakah yang tersusun atas 96% mineral hidroksiapatit, menjadi jaringan terkeras di tubuh manusia, namun tidak dapat tumbuh kembali jika terkikis?
+            Bagian manakah yang tersusun atas 96% mineral hidroksiapatit, menjadi jaringan terkeras di tubuh manusia,
+            namun tidak dapat tumbuh kembali jika terkikis?
           </div>
           <div class="quiz-hint-text" id="quiz-hint-text">
             💡 Petunjuk: Perhatikan lapisan mahkota terluar yang tampak putih berkilau.
@@ -300,8 +330,110 @@
         <div class="quiz-feedback-banner sheet-peek" id="quiz-feedback-banner"></div>
         <div class="quiz-controls sheet-peek">
           <button class="clean-btn-reset" id="quiz-hint-btn">Tampilkan Petunjuk</button>
-          <button class="action-btn btn-primary" id="quiz-next-btn" style="display: none; flex: 0 0 auto; padding: 8px 18px;">
+          <button class="action-btn btn-primary" id="quiz-next-btn"
+            style="display: none; flex: 0 0 auto; padding: 8px 18px;">
             Soal Berikutnya ➡️
+          </button>
+        </div>
+      </div>
+
+      <!-- ================= HUD MODE: SIMULASI KEBIASAAN ================= -->
+      <div class="mode-hud-card" id="hud-habits-mode">
+        <div class="clean-header sheet-peek">
+          <div class="clean-title">
+            <span>🥤</span>
+            <span>Simulasi Kebiasaan Kesehatan Gigi</span>
+          </div>
+          <span class="caries-badge" id="habits-risk-badge" data-severity="1">Risiko Sedang</span>
+        </div>
+        <div class="habits-score-row sheet-peek">
+          <div class="habits-score-label">
+            <span>Skor Kesehatan Gigi</span>
+            <strong id="habits-score-text">50 / 100</strong>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="habits-score-fill" style="width: 50%;"></div>
+          </div>
+        </div>
+        <div class="habits-presets sheet-peek">
+          <button type="button" class="habit-preset-btn" id="habit-preset-healthy">✨ Pola Sehat</button>
+          <button type="button" class="habit-preset-btn" id="habit-preset-risky">⚠️ Pola Berisiko</button>
+        </div>
+        <div class="habits-list" id="habits-list-container">
+          <!-- Diisi dinamis dari DENTAL_DATA.habitsConfig -->
+        </div>
+        <div class="habits-summary-box" id="habits-summary-box">
+          Aktifkan/nonaktifkan kebiasaan di atas untuk melihat dampaknya pada lapisan email, plak, dan gusi di model 3D.
+        </div>
+      </div>
+
+      <!-- ================= HUD MODE: CEK KELUHAN (EDUKATIF) ================= -->
+      <div class="mode-hud-card" id="hud-symptoms-mode">
+        <div class="clean-header sheet-peek">
+          <div class="clean-title">
+            <span>🩺</span>
+            <span>Cek Keluhan Gigi &amp; Mulut</span>
+          </div>
+          <button type="button" class="clean-btn-reset" id="symptoms-reset-btn">Reset</button>
+        </div>
+        <div class="symptom-disclaimer sheet-peek">
+          ⚠️ <strong>Catatan Edukasi:</strong> Fitur Cek Keluhan ini hanya bersifat edukasi dan <strong>tidak
+            menggantikan</strong> pemeriksaan langsung oleh dokter gigi.
+        </div>
+        <div class="symptoms-checklist" id="symptoms-checklist-container">
+          <!-- Diisi dinamis dari DENTAL_DATA.symptomChecker -->
+        </div>
+        <div class="caries-info-box sheet-peek" id="symptom-result-box">
+          <div class="symptom-result-top">
+            <span class="caries-badge" id="symptom-result-badge" data-severity="0">Kondisi Baik</span>
+          </div>
+          <div class="caries-stage-title" id="symptom-result-title">Belum Terdeteksi Keluhan Spesifik</div>
+          <p class="caries-desc" id="symptom-result-summary">
+            Pilih satu atau beberapa keluhan di atas untuk melihat gambaran kondisi gigi pada model 3D.
+          </p>
+          <div class="caries-action" id="symptom-result-action">
+            🛡️ <strong>Saran:</strong> Pertahankan menyikat gigi 2x sehari dengan pasta berfluoride dan kontrol rutin
+            setiap 6 bulan.
+          </div>
+          <button type="button" class="action-btn btn-primary" id="symptom-goto-treatment-btn"
+            style="display: none; margin-top: 6px;">
+            Lihat Perjalanan Perawatan ➡️
+          </button>
+        </div>
+      </div>
+
+      <!-- ================= HUD MODE: PERJALANAN PERAWATAN ================= -->
+      <div class="mode-hud-card" id="hud-treatment-mode">
+        <div class="caries-header sheet-peek">
+          <div class="clean-title">
+            <span>🏥</span>
+            <span>Perjalanan Perawatan Gigi 3D</span>
+          </div>
+          <span class="caries-badge" id="treatment-badge" data-severity="0">Prosedur Konservatif</span>
+        </div>
+        <div class="treatment-proc-selector sheet-peek" role="group" aria-label="Pilih Jenis Perawatan">
+          <button type="button" class="proc-btn active" data-proc="filling">🪥 Tambal Gigi</button>
+          <button type="button" class="proc-btn" data-proc="root_canal">🦷 Saluran Akar</button>
+          <button type="button" class="proc-btn" data-proc="extraction">🩺 Cabut Gigi</button>
+        </div>
+        <div class="caries-stage-selector sheet-peek" id="treatment-step-pills" role="group"
+          aria-label="Pilih Tahap Perawatan">
+          <button type="button" class="caries-step-btn active" data-step="0">Tahap 1</button>
+          <button type="button" class="caries-step-btn" data-step="1">Tahap 2</button>
+          <button type="button" class="caries-step-btn" data-step="2">Tahap 3</button>
+          <button type="button" class="caries-step-btn" data-step="3">Tahap 4</button>
+        </div>
+        <div class="caries-info-box">
+          <div class="treatment-indication" id="treatment-indication"></div>
+          <div class="caries-stage-title" id="treatment-step-title">1. Pemeriksaan &amp; Anestesi Lokal</div>
+          <p class="caries-desc" id="treatment-step-desc"></p>
+          <div class="caries-action" id="treatment-step-note"></div>
+        </div>
+        <div class="quiz-controls sheet-peek">
+          <button type="button" class="clean-btn-reset" id="treatment-prev-btn">⬅️ Sebelumnya</button>
+          <button type="button" class="action-btn btn-primary" id="treatment-next-btn"
+            style="flex: 1; padding: 9px 14px;">
+            Tahap Berikutnya ➡️
           </button>
         </div>
       </div>
@@ -358,15 +490,22 @@
 
     </main>
 
-    <!-- ================= MODAL: MITOS VS FAKTA ================= -->
+    <!-- ================= MODAL: KUIS MITOS VS FAKTA ================= -->
     <div class="modal-overlay" id="myth-modal">
       <div class="modal-card">
         <div class="modal-header">
-          <h2><span>💡</span> Mitos vs Fakta Kesehatan Gigi</h2>
+          <h2><span>💡</span> Mitos atau Fakta Kesehatan Gigi</h2>
+          <div class="myth-mode-tabs" role="tablist" aria-label="Pilih Mode Mitos atau Fakta">
+            <button type="button" class="myth-tab-btn active" id="myth-tab-quiz">🎯 Kuis Interaktif</button>
+            <button type="button" class="myth-tab-btn" id="myth-tab-list">📖 Daftar Materi</button>
+          </div>
           <button class="close-btn" id="myth-modal-close" title="Tutup">✕</button>
         </div>
-        <div class="modal-body" id="myths-list-container">
-          <!-- Diisi secara dinamis oleh JavaScript -->
+        <div class="modal-body" id="myth-quiz-container">
+          <!-- Diisi secara dinamis oleh JavaScript untuk Kuis Mitos atau Fakta -->
+        </div>
+        <div class="modal-body" id="myths-list-container" style="display: none;">
+          <!-- Diisi secara dinamis oleh JavaScript untuk Daftar Lengkap -->
         </div>
       </div>
     </div>
@@ -377,7 +516,8 @@
         <div class="victory-icon">🎉✨</div>
         <h2 class="victory-title">Gigi Bersih Sempurna!</h2>
         <p class="victory-desc">
-          Luar biasa! Anda telah berhasil membersihkan seluruh lapisan plak kuman. Di kehidupan nyata, lakukan penyikatan teratur 2 kali sehari dan flossing agar senyum Anda tetap sehat dan berkilau!
+          Luar biasa! Anda telah berhasil membersihkan seluruh lapisan plak kuman. Di kehidupan nyata, lakukan
+          penyikatan teratur 2 kali sehari dan flossing agar senyum Anda tetap sehat dan berkilau!
         </p>
         <button class="action-btn btn-primary" id="victory-close-btn" style="min-width: 160px; padding: 12px 24px;">
           Lanjut Jelajah
@@ -393,5 +533,5 @@
   <script src="js/scene3d.js"></script>
   <script src="js/app.js"></script>
 </body>
-</html>
 
+</html>

@@ -39,7 +39,8 @@ class DentalAudioController {
     if (!this.synth) return;
     const voices = this.synth.getVoices();
     // Prioritaskan suara bahasa Indonesia (id-ID)
-    this.indonesianVoice = voices.find(v => v.lang.includes('id') || v.lang.includes('ID')) || null;
+    // Kode bahasa Indonesia: 'id-ID', atau 'in-ID' / 'in_ID' (kode lama di sebagian Android)
+    this.indonesianVoice = voices.find(v => /^(id|in)([-_]|$)/i.test(v.lang)) || null;
   }
 
   // --- EFEK SUARA PROSEDURAL (Web Audio API) ---
